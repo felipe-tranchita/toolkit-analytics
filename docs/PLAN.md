@@ -42,6 +42,23 @@ Resultado, 2026-12-28: 38 pruebas pasan. Un agent con contexto limpio (Sonnet), 
 esperada en 40 de 40 pedidos. Los pedidos y las rutas esperadas los escribió el mismo equipo, así que mide coherencia, no uso
 real. **Pendiente:** ensayo del flujo completo con el plugin instalado y una persona aprobando.
 
-## Fases B a F
-Según la sección 12 de la SPEC. En la fase A las rutas de Data Engineer, Business Analyst y BI tienen compuertas y
-plantillas, pero todavía no sus skills especializados ni un caso resuelto: llegan en las fases B y D.
+## Fases B a F (rama `claude/spec-1.2-fases-b-f`)
+
+| Fase | Criterio de salida | Resultado, 2026-12-28 |
+|---|---|---|
+| B | Caso de Business Analyst resuelto | `refund-process`, del problema al caso de negocio |
+| C | Un caso en tres formatos con la misma marca; SVG con controles y revisión visual | `growth-funnel` en tablero, one pager, presentación y mensaje; siete tipos de diagrama revisados a la vista |
+| D | Casos de Data Engineer y BI | `orders-model` y `support-service` |
+| E | Un caso por dominio; pronóstico contra línea base | `support-staffing` y `budget-variance`; marketing ya tenía `growth-funnel`. El pronóstico reduce 25 % el error de repetir la semana anterior |
+| F | Conexiones documentadas y sin credenciales | SQLite probado de verdad; PostgreSQL y BigQuery con programas simulados |
+
+**Coherencia.** `tests/test_coherence.py` comprueba responsables, referencias, comandos, descripciones, tamaños, fuentes y que
+`examples/` esté al día. Un agent sin contexto, que solo vio las descripciones, eligió el skill esperado en 30 de 30 pedidos nuevos
+(`tests/skill_cases.json`). Los escribió el mismo equipo: mide coherencia, no uso real.
+
+**Pendiente**
+
+- Ensayo completo con el plugin instalado y una persona aprobando.
+- PostgreSQL y BigQuery contra un servicio real.
+- Medir consumo de tokens y tiempo ahorrado (SPEC, sección 11).
+- Paso a público y licencia.

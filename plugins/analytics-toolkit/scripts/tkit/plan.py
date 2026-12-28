@@ -7,14 +7,15 @@ from .routes import uses_data
 from .stats import analysis_problems
 
 _COMMENT = re.compile(r"--[^\n]*|/\*.*?\*/", re.S)
-_STRING = re.compile(r"'(?:[^']|'')*'")
+# En una sola pasada: un '--' dentro de un texto no es comentario, ni una comilla dentro de un comentario abre un texto.
+_TOKEN = re.compile(r"(--[^\n]*|/\*.*?\*/)|('(?:[^']|'')*')|(\"[^\"]*\"|`[^`]*`)", re.S)
 WRITE_WORDS = re.compile(r"\b(insert|update|delete|drop|alter|create|truncate|grant|revoke|merge|call|copy|attach|pragma|vacuum|"
                          r"replace\s+into)\b", re.I)
 
 
 def bare(sql):
     """SQL sin comentarios ni textos, para no confundir palabras con instrucciones."""
-    return _STRING.sub("''", _COMMENT.sub(" ", sql))
+    return _TOKEN.sub(lambda m: " " if m.group(1) else "''" if m.group(2) else "nombre", sql)
 
 
 def lint_sql(sql):
@@ -79,6 +80,8 @@ def problems(case):
     found, routes = [], case_routes(case)
     if uses_data(routes):
         found += lint_case(case)[0]
+        from .connect import drift_problems, source_problems
+        found += source_problems(case) + drift_problems(case)
         queries = [os.path.splitext(os.path.basename(n))[0] for n in find(case, "consultas/*.sql")]
         found += analysis_problems(read_json(os.path.join(case, "analisis.json"), {"analisis": []}), queries)
     if "business-analyst" in routes:

@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tkit import case as cases  # noqa: E402
-from tkit import data, flow, intake, package, plan, render, review, routes, run, samples  # noqa: E402
+from tkit import connect, data, flow, intake, package, plan, render, review, routes, run, samples  # noqa: E402
 
 PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXAMPLES = os.path.join(PLUGIN, "examples")
@@ -173,6 +173,7 @@ def build_parser():
     item = add("import", "copia una hoja de Excel a datos/raw como CSV", "--case", "--file")
     item.add_argument("--sheet", help="nombre de la hoja; sin él, solo lista las hojas")
     item.add_argument("--name", help="nombre de la tabla")
+    add("extract", "muestra qué leería de una base; con --run lo copia a datos/raw", "--case").add_argument("--run", action="store_true")
     add("profile", "perfila los datos crudos", "--case")
     add("metrics", "genera el diccionario de métricas", "--case")
     add("check", "revisa el plan antes de G2", "--case")
@@ -211,6 +212,8 @@ def dispatch(args):
         else:
             for sheet, rows in xlsx.read_workbook(args.file).items():
                 print("Hoja: {} ({} filas)".format(sheet, max(len(rows) - 1, 0)))
+    elif name == "extract":
+        print("\n".join(connect.extract(args.case, args.run)))
     elif name == "profile":
         print(data.profile(args.case))
     elif name == "metrics":

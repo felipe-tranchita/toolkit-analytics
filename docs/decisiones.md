@@ -39,6 +39,23 @@ Fuentes: code.claude.com/docs (plugins/manifest-reference, plugins/components, p
 | D21 | `data-engineer` usa `sonnet`, `storyteller` usa `haiku`; `analyst` y `reviewer` heredan el modelo de la sesión. | Ahorro en tareas mecánicas, sin bajar el razonamiento donde se decide. |
 | D22 | Repositorio privado en GitHub; el correo de los commits es el privado de GitHub. | Privado hasta revisar, y sin exponer datos personales. |
 
+## 2026-12-28. SPEC 1.2, fases B a F
+
+| # | Decisión | Por qué |
+|---|---|---|
+| D23 | `routes.py` es la única fuente de rutas, compuertas, formatos y responsables; `tk next` da un solo paso. | Que la orquestación no dependa de la memoria del modelo ni se repita en varios skills. |
+| D24 | Un responsable por archivo, comprobado contra agents y skills. | Evita solapamientos. |
+| D25 | Un solo `tk run`; `tk review` repite el plan en memoria y compara. | Detecta resultados que ya no corresponden al plan. |
+| D26 | Tablero y pruebas de datos declarativos (`tablero.json`, `calidad.json`). Reemplaza a D20. | El tablero anterior solo servía para el embudo. |
+| D27 | Análisis declarados antes de ver resultados, corrección de Holm y validación contra una referencia simple (`apto`). | Reduce hallazgos por azar. |
+| D28 | Los márgenes de `apto` se ajustaron midiendo ruido puro. | La primera versión aceptaba 30 % de los pronósticos y 15 % de los segmentos sin patrón real; ahora, 5 % y 0 %. |
+| D29 | Una sola `historia.json` para one pager, presentación y mensaje. | Los tres formatos no pueden contradecirse. |
+| D30 | Skills de dominio sin archivos propios. | Aportan definiciones y trampas sin duplicar `metrics` ni `statistics`. |
+| D31 | `tk extract` copia a `datos/raw` tras G1 y confirmación; las credenciales quedan en la herramienta de la fuente. | Resultado repetible y nada sensible en el repositorio. |
+| D32 | Los diagramas se dibujan con `tk render`; no existe `tk diagram`. Los datos semánticos van en `modelo_semantico.json`. | Un comando menos y sin choque con el `modelo.json` de Data Engineer. |
+| D33 | `storyteller` y `bi-developer` usan `sonnet`; corrige D21. | Redactan y diseñan, no es una tarea mecánica. |
+| D34 | Sin PowerPoint por ahora. | Exige una dependencia; el HTML se imprime a PDF. |
+
 ## Abiertas
 
 Paso a público, idioma de la documentación pública y licencia (SPEC 1.2, sección 15).

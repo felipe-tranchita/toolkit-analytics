@@ -19,7 +19,7 @@ bloques[{tipo, titulo, subtitulo, query, where, format, destacar, referencia{par
 |---|---|
 | `kpi` | `column`, `comparar{where o column, texto}`, `sentido` (sube o baja) |
 | `barras` | `categoria, valor`; `orden: "consulta"` respeta el orden de la consulta |
-| `lineas` | `x, y, serie` |
+| `lineas` | `x, y, serie`; `banda: [bajo, alto]` dibuja el intervalo de un pronóstico |
 | `apilada` | `categoria, serie, valor` |
 | `histograma` | `valor, clases` |
 | `dispersion` | `x, y, nombre_x, nombre_y, etiqueta, format_x` |

@@ -2,6 +2,7 @@
 import os
 
 from .case import GateError, case_formats, case_routes, find, fingerprint, gate_patterns, read_json, review_fingerprint, status, unfinished
+from .connect import SOURCES, pending, source_problems
 from .intake import check
 from .routes import WRITERS, uses_data
 from .run import RUN_FILE, run_is_current
@@ -32,8 +33,12 @@ def next_step(case):
             return step("definiciones", WRITERS[files[0]], "Escribir " + ", ".join(files))
         return step("G1", "persona", "Mostrar pregunta, alcance y definiciones; pedir aprobación")
     if gates["G2"]["state"] != "aprobada":
+        if uses_data(routes) and find(case, SOURCES) and source_problems(case):
+            return step("conexion", "data-engineer", "Corregir fuentes.json y extracciones/: " + source_problems(case)[0])
+        if uses_data(routes) and pending(case):
+            return step("extraccion", "persona", "Mostrar 'tk extract' (qué leerá y de dónde). Con su sí, 'tk extract --run'")
         if uses_data(routes) and not find(case, "datos/raw/*.csv"):
-            return step("datos", "persona", "Copiar los CSV a datos/raw/, o usar 'tk import' o 'tk extract'")
+            return step("datos", "persona", "Copiar los CSV a datos/raw/, usar 'tk import' (Excel), o que data-engineer declare fuentes.json (base de datos)")
         if uses_data(routes) and not find(case, "perfil.md"):
             return step("perfil", "tk", "Ejecutar 'tk profile'")
         files = _pending(case, "G2")

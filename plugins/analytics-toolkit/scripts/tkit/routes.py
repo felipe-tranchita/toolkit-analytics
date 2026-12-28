@@ -17,7 +17,7 @@ WRITERS = {
     "arbol.json": "business-analyst", "caso_negocio.json": "business-analyst",
     "requisitos.md": "business-analyst", "recomendacion.md": "business-analyst",
     "limpieza.json": "data-engineer", "consultas/*.sql": "data-engineer", "modelo.json": "data-engineer",
-    "calidad.json": "data-engineer", "fuentes.json": "data-engineer",
+    "calidad.json": "data-engineer", "fuentes.json": "data-engineer", "extracciones/*.sql": "data-engineer",
     "analisis.json": "analyst", "hallazgos.json": "analyst",
     "modelo_semantico.json": "bi-developer", "tablero.json": "bi-developer",
     "historia.json": "storyteller", "diagramas/*.json": "storyteller",
@@ -26,7 +26,7 @@ WRITERS = {
 }
 
 # "?" marca archivos opcionales: si existen, también se aprueban.
-_DATA_PLAN = ["datos/raw/*.csv", "limpieza.json", "consultas/*.sql", "?calidad.json", "?fuentes.json"]
+_DATA_PLAN = ["datos/raw/*.csv", "limpieza.json", "consultas/*.sql", "?calidad.json", "?fuentes.json", "?extracciones/*.sql"]
 _NUMBERS = ["hallazgos.json", "resultados/*.json"]
 _COMMON = {"G1": ["caso.json", "brief.md"], "G3": ["?diagramas/*.json", "revision.json"], "G4": ["entregables/**"]}
 

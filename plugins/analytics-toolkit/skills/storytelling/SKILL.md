@@ -26,6 +26,9 @@ decision{accion, responsable, fecha, riesgo}
 
 `visual` es un bloque con el formato de `tablero.json` (skill `dashboard`) o `{"diagrama": "diagramas/x.json"}`.
 
+`mensaje` sirve para Slack, Teams o correo: es un borrador que la persona copia y envía. Si pide enviarlo desde aquí, muestra
+canal y texto exactos y pide G4.
+
 ## Comprobaciones
 
 - Lee solo los títulos, en orden: deben contar la historia completa.

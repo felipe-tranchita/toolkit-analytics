@@ -24,6 +24,9 @@ de guías o libros), *convención propia* (decisión del toolkit, se ajusta con 
 | `skills/problem-solving` | Impacto y esfuerzo, con escala previa | Sin fuente primaria localizada | Convención propia |
 | `skills/requirements` | Criterio «dado, cuando, entonces» y prioridad en cuatro niveles | Uso extendido en desarrollo ágil, sin fuente primaria consultada | Práctica profesional |
 | `skills/sql-python` | Columnas necesarias, no `SELECT *` | IBM i 7.1, *Performance and Query Optimization*, p. 52 y 240 | Estándar |
+| `skills/sql-python` | Extracción en transacción de solo lectura con tiempo límite | PostgreSQL, [configuración de cliente](https://www.postgresql.org/docs/17/runtime-config-client.html) y [archivo de servicio](https://www.postgresql.org/docs/current/libpq-pgservice.html) | Estándar |
+| `skills/sql-python` | Simulacro de costo y tope de bytes; `LIMIT` no reduce lo leído | Google Cloud, [control de costos en BigQuery](https://docs.cloud.google.com/bigquery/docs/best-practices-costs) | Estándar |
+| `skills/requirements` | Automatizar procesos definidos, estables, con reglas y pocas desviaciones | Wewerka y Reichert, [revisión de la literatura de RPA](https://arxiv.org/pdf/2012.11951), resumen; el orden de alternativas es propio | Estudio |
 | `skills/metrics` | Ficha con definición, submétricas y fórmula | KPI Institute, *The KPI Dictionary*, vol. 1, p. 8 y 9 | Práctica profesional |
 | `skills/statistics` | Tamaño del efecto e intervalo, no solo el valor p | OpenIntro Statistics; corrección de Holm para varias pruebas | Estándar |
 | `skills/dashboard` | Mostrar fuente y tratamiento de los datos | Dashboard Design Patterns, lineamientos | Práctica profesional |

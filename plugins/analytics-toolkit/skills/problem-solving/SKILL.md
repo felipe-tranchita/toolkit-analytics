@@ -25,7 +25,8 @@ técnica que habilita la decisión y lee solo su ficha:
 
 `horizonte_meses`, `tasa_descuento_anual`, `escenarios{pesimista, base, optimista: {beneficio, costo}}` (multiplicadores) y dos
 o más `opciones[{id, nombre, inversion, costo_mensual, beneficio_mensual, mes_inicio_beneficio}]`. Cada monto es
-`{valor, fuente}` o `{valor, supuesto}`. Opcional: `arbol_decision`. Se compara contra seguir igual, que vale cero.
+`{valor, fuente}` o `{valor, supuesto}`. Opcionales: `arbol_decision` y `sensibilidad` (por ejemplo
+0.2: mueve cada monto 20 % y dice cuáles cambian la decisión). Se compara contra seguir igual, que vale cero.
 
 `tk run` calcula `resultados/caso_negocio.json`: valor presente, retorno, meses de recuperación y beneficio mínimo.
 

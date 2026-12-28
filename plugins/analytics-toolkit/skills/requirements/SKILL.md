@@ -14,6 +14,8 @@ Archivo: `requisitos.md` (se aprueba en G3)
 4. **No funcionales:** permisos, datos personales, volumen, tiempos, registro de cambios.
 5. **Trazabilidad:** cada requisito responde a una rama del `arbol.json`. Si no, está fuera de alcance.
 
+Si preguntan qué automatizar o por RPA, lee `references/automatizacion.md`.
+
 ## Cómo se escribe
 
 - El requisito dice qué se necesita, no cómo se construye.

@@ -32,6 +32,8 @@ Suma un skill de dominio si aplica: `marketing`, `cs-ops` o `finance`. Aporta de
 
 ## 2. Avanzar
 
+Al retomar un caso, `tk status` muestra qué está aprobado y por quién.
+
 Repite hasta terminar: ejecuta `tk next --case <caso>` y haz **solo** ese paso. No adelantes pasos ni los deduzcas de memoria.
 
 | Responsable | Qué haces |

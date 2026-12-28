@@ -1,0 +1,152 @@
+[
+ {
+  "id": 1,
+  "pedido": "La gente de operaciones dice que el proceso de altas es un caos y no sabemos por dónde empezar",
+  "skill": "problem-solving"
+ },
+ {
+  "id": 2,
+  "pedido": "¿Cuánta gente pongo el lunes en el turno de la mañana del call center?",
+  "skill": "cs-ops"
+ },
+ {
+  "id": 3,
+  "pedido": "Quedamos 8 % abajo del presupuesto y el comité quiere saber si fue precio o volumen",
+  "skill": "finance"
+ },
+ {
+  "id": 4,
+  "pedido": "Esta query tarda diez minutos, ¿la puedes acelerar?",
+  "skill": "sql-python"
+ },
+ {
+  "id": 5,
+  "pedido": "Ventas y Finanzas reportan números de clientes activos distintos",
+  "skill": "metrics"
+ },
+ {
+  "id": 6,
+  "pedido": "Me llegó un archivo con filas repetidas y fechas raras",
+  "skill": "data-quality"
+ },
+ {
+  "id": 7,
+  "pedido": "¿El nuevo checkout de verdad vende más o fue suerte?",
+  "skill": "statistics"
+ },
+ {
+  "id": 8,
+  "pedido": "Arma una lámina de una página para el directorio con lo que ya encontramos",
+  "skill": "storytelling"
+ },
+ {
+  "id": 9,
+  "pedido": "Dibuja la arquitectura de nuestros sistemas para una reunión",
+  "skill": "visual-design"
+ },
+ {
+  "id": 10,
+  "pedido": "¿Barras o circular para mostrar participación por región?",
+  "skill": "visual-design"
+ },
+ {
+  "id": 11,
+  "pedido": "Quiero pasar este tablero a Looker con permisos por gerente",
+  "skill": "bi-delivery"
+ },
+ {
+  "id": 12,
+  "pedido": "Hazme un tablero con estos resultados",
+  "skill": "dashboard"
+ },
+ {
+  "id": 13,
+  "pedido": "¿Cómo organizo las tablas de ventas y clientes para reportes?",
+  "skill": "data-modeling"
+ },
+ {
+  "id": 14,
+  "pedido": "Escribe las historias de usuario del módulo de facturación",
+  "skill": "requirements"
+ },
+ {
+  "id": 15,
+  "pedido": "¿Qué partes del proceso de cobranza conviene automatizar con un robot?",
+  "skill": "requirements"
+ },
+ {
+  "id": 16,
+  "pedido": "El costo por cliente nuevo en Instagram se duplicó",
+  "skill": "marketing"
+ },
+ {
+  "id": 17,
+  "pedido": "Acabo de instalar esto, ¿qué hago?",
+  "skill": "setup"
+ },
+ {
+  "id": 18,
+  "pedido": "Sigamos con el caso de ayer",
+  "skill": "start"
+ },
+ {
+  "id": 19,
+  "pedido": "Necesito leer una tabla de Postgres para el análisis",
+  "skill": "sql-python"
+ },
+ {
+  "id": 20,
+  "pedido": "Pronostica la demanda del próximo trimestre",
+  "skill": "statistics"
+ },
+ {
+  "id": 21,
+  "pedido": "¿Conviene comprar el software o seguir en Excel?",
+  "skill": "problem-solving"
+ },
+ {
+  "id": 22,
+  "pedido": "Escribe un mensaje para Slack resumiendo los hallazgos",
+  "skill": "storytelling"
+ },
+ {
+  "id": 23,
+  "pedido": "¿Cuáles deberían ser los KPI del equipo de producto?",
+  "skill": "metrics"
+ },
+ {
+  "id": 24,
+  "pedido": "Nuestros clientes grandes están cancelando la renovación",
+  "skill": "cs-ops"
+ },
+ {
+  "id": 25,
+  "pedido": "Verifica que el total de pagos coincida con el del banco",
+  "skill": "data-quality"
+ },
+ {
+  "id": 26,
+  "pedido": "Diseña la carga diaria sin duplicar pedidos",
+  "skill": "data-modeling"
+ },
+ {
+  "id": 27,
+  "pedido": "Agrupa a los clientes por comportamiento de compra",
+  "skill": "statistics"
+ },
+ {
+  "id": 28,
+  "pedido": "Ayúdame a ordenar estas veinte iniciativas",
+  "skill": "problem-solving"
+ },
+ {
+  "id": 29,
+  "pedido": "Mapea cómo se aprueba hoy una compra, paso por paso",
+  "skill": "requirements"
+ },
+ {
+  "id": 30,
+  "pedido": "Hazme las preguntas que necesites para preparar el brief",
+  "skill": "intake"
+ }
+]

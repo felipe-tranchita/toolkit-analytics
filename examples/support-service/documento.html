@@ -1,0 +1,148 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Documento del caso</title><style>
+:root{--fondo:#f6f6f4;--superficie:#ffffff;--texto:#191919;--texto_suave:#5c5c5c;--linea:#e4e3df;--principal:#1b64be;--neutro:#8f8e88;--positivo:#0b7a19;--alerta:#8a5a00;--negativo:#b3261e;--letra:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 var(--letra)}
+main{max-width:1080px;margin:0 auto;padding:28px 22px 60px}h1{font-size:30px;line-height:1.2;margin:6px 0 10px}
+h2{font-size:20px;margin:36px 0 12px}h3{font-size:16px;line-height:1.35;margin:0 0 4px}p{margin:6px 0}
+.sub{color:var(--texto_suave);font-size:14px}.lead{font-size:18px;max-width:75ch}
+.tag{display:inline-block;border:1px solid var(--linea);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--texto_suave)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.wide{grid-template-columns:repeat(2,minmax(0,1fr))}.full,.pares>.card:last-child:nth-child(odd){grid-column:1/-1}
+@media screen and (max-width:760px){.wide{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--superficie);border:1px solid var(--linea);border-radius:10px;padding:16px 18px;min-width:0}
+.big{font-size:32px;font-weight:650;line-height:1.2}
+.bueno{color:var(--positivo)}.malo{color:var(--negativo)}
+.gate{border-top:4px solid var(--neutro)}.gate.aprobada{border-top-color:var(--positivo)}.gate.vencida,.gate.rechazada{border-top-color:var(--negativo)}
+.state{font-weight:650}.aprobada .state{color:var(--positivo)}.pendiente .state{color:var(--alerta)}.vencida .state,.rechazada .state{color:var(--negativo)}
+.watermark{background:#8a5a00;color:#fff;padding:8px 14px;border-radius:8px;font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--linea);text-align:right}th{color:var(--texto_suave);font-weight:600}
+th:first-child,td:first-child,.text th,.text td{text-align:left;vertical-align:top}.scroll{overflow-x:auto}
+svg{width:100%;height:auto;display:block}details{margin:8px 0}summary{cursor:pointer;color:var(--texto_suave);font-size:14px}
+pre{background:var(--fondo);border:1px solid var(--linea);border-radius:8px;padding:10px;overflow-x:auto;font-size:12px}
+@media print{body{background:#fff}main{padding:0}.card{break-inside:avoid}}
+</style></head><body><main><p class="watermark">EJEMPLO DE INSTALACIÓN: aprobaciones simuladas. No usar para decidir.</p><span class="tag">Datos sintéticos generados con semilla 11. No representan a ninguna empresa.</span> <span class="tag">Periodo: Tickets de 2026-04-01 a 2026-09-30</span><h1>Especificación de BI</h1><p class='lead'>Destino: Power BI. Describe qué construir; no genera archivos de la herramienta.</p><h2>Entidades</h2><div class="scroll"><table class="text"><thead><tr><th>Entidad</th><th>Tabla</th><th>Grano</th><th>Llave</th></tr></thead><tbody><tr><td>tickets</td><td>tickets</td><td>ticket</td><td>ticket_id</td></tr><tr><td>equipos</td><td>teams</td><td>equipo</td><td>team_id</td></tr></tbody></table></div><h2>Relaciones</h2><div class="scroll"><table class="text"><thead><tr><th>De</th><th>A</th><th>Cardinalidad</th><th>Cómo se construye</th></tr></thead><tbody><tr><td>tickets.team_id</td><td>equipos.team_id</td><td>muchos a uno</td><td>Relación activa, filtro en una dirección</td></tr></tbody></table></div><h2>Métricas</h2><p class='sub'>Se construyen como: Medida DAX en una tabla de medidas. La definición oficial es la de esta tabla.</p><div class="scroll"><table class="text"><thead><tr><th>Métrica</th><th>Fórmula</th><th>Mejor si</th><th>Umbral</th><th>Frecuencia</th><th>Contrapeso</th><th>Dueño</th></tr></thead><tbody><tr><td>Tickets</td><td>COUNT(ticket_id)</td><td>rango</td><td>Capacidad planificada del equipo</td><td>Semanal</td><td>Cumplimiento</td><td>Soporte</td></tr><tr><td>Cumplimiento de primera respuesta</td><td>within_sla / answered</td><td>sube</td><td>Meta acordada con el negocio</td><td>Semanal</td><td>CSAT: responder rápido sin resolver no sirve</td><td>Soporte</td></tr><tr><td>Horas de resolución, mediana</td><td>MEDIAN(resolution_hours)</td><td>baja</td><td>Sin umbral acordado</td><td>Semanal</td><td>Reapertura</td><td>Soporte</td></tr><tr><td>Reapertura</td><td>reopened / tickets</td><td>baja</td><td>Sin umbral acordado</td><td>Semanal</td><td>Horas de resolución</td><td>Calidad</td></tr><tr><td>CSAT</td><td>notas altas / respuestas</td><td>sube</td><td>Sin umbral acordado</td><td>Semanal</td><td>Tasa de respuesta de la encuesta</td><td>Calidad</td></tr><tr><td>Respuesta de la encuesta</td><td>respuestas / tickets</td><td>sube</td><td>Sin umbral acordado</td><td>Semanal</td><td>CSAT</td><td>Calidad</td></tr></tbody></table></div><h2>Jerarquías</h2><div class="scroll"><table class="text"><thead><tr><th>Jerarquía</th><th>Niveles</th><th>Cómo se construye</th></tr></thead><tbody><tr><td>Calendario</td><td>Trimestre › Mes › Día</td><td>Jerarquía en la tabla de la dimensión</td></tr></tbody></table></div><h2>Permisos y actualización</h2><div class="scroll"><table class="text"><thead><tr><th>Rol</th><th>Alcance</th><th>Cómo se construye</th></tr></thead><tbody><tr><td>Líder de equipo</td><td>Solo los tickets de su equipo</td><td>Rol con seguridad a nivel de fila</td></tr><tr><td>Dirección de Soporte</td><td>Todos los equipos</td><td>Rol con seguridad a nivel de fila</td></tr></tbody></table></div><p>Actualización: Diaria, antes de las 7 a. m. Responsable: Equipo de BI.</p><h2>Supuestos y limitaciones</h2><div class='grid wide'><div class="card"><h3>Supuestos</h3><ul><li>Por confirmar. Fecha de entrega: No lo sé: se asume antes del próximo ciclo de reportes</li></ul></div></div><h2>Definiciones aprobadas</h2><div class='card'><div class="scroll"><table class="text"><thead><tr><th>Métrica</th><th>Definición</th><th>Fórmula</th><th>Dueño</th></tr></thead><tbody><tr><td>Tickets</td><td>Tickets únicos creados en el periodo</td><td>COUNT(ticket_id)</td><td>Soporte</td></tr><tr><td>Cumplimiento de primera respuesta</td><td>Tickets con primera respuesta dentro del límite, sobre tickets con respuesta registrada</td><td>within_sla / answered</td><td>Soporte</td></tr><tr><td>Horas de resolución, mediana</td><td>La mitad de los tickets se resuelve en este tiempo o menos</td><td>MEDIAN(resolution_hours)</td><td>Soporte</td></tr><tr><td>Reapertura</td><td>Tickets reabiertos sobre tickets</td><td>reopened / tickets</td><td>Calidad</td></tr><tr><td>CSAT</td><td>Encuestas con nota 4 o 5 sobre encuestas respondidas</td><td>notas altas / respuestas</td><td>Calidad</td></tr><tr><td>Respuesta de la encuesta</td><td>Encuestas respondidas sobre tickets</td><td>respuestas / tickets</td><td>Calidad</td></tr></tbody></table></div></div><h2>Pruebas de datos</h2><div class='card'><div class="scroll"><table class=""><thead><tr><th>Prueba</th><th>Tabla</th><th>Filas revisadas</th><th>Fallas</th><th>Estado</th></tr></thead><tbody><tr><td>ticket_unico</td><td>tickets</td><td>3268</td><td>0</td><td>pasa</td></tr><tr><td>ticket_con_equipo</td><td>tickets</td><td>3268</td><td>0</td><td>pasa</td></tr><tr><td>csat_valido</td><td>tickets</td><td>1313</td><td>0</td><td>pasa</td></tr><tr><td>respuesta_valida</td><td>tickets</td><td>3237</td><td>0</td><td>pasa</td></tr><tr><td>respuesta_registrada</td><td>tickets</td><td>3268</td><td>31</td><td>aviso</td></tr><tr><td>total_periodos</td><td>01_periodos</td><td>2</td><td>0</td><td>pasa</td></tr><tr><td>total_equipos</td><td>03_equipo_periodo</td><td>6</td><td>0</td><td>pasa</td></tr><tr><td>total_meses</td><td>02_mes_equipo</td><td>18</td><td>0</td><td>pasa</td></tr></tbody></table></div></div><h2>Aprobaciones humanas</h2><div class='grid'><div class="card gate aprobada"><h3>G1 · Pregunta, alcance y definiciones</h3><div class="state">Aprobada</div><div class="sub">Demostración · (fecha de ejecución)<br>huella 355b94bd5b7b</div></div><div class="card gate aprobada"><h3>G2 · Fuentes, plan y consultas</h3><div class="state">Aprobada</div><div class="sub">Demostración · (fecha de ejecución)<br>huella 32a610612398</div></div><div class="card gate aprobada"><h3>G3 · Hallazgos, supuestos y limitaciones</h3><div class="state">Aprobada</div><div class="sub">Demostración · (fecha de ejecución)<br>huella d16b20416525</div></div><div class="card gate pendiente"><h3>G4 · Envío o publicación externa</h3><div class="state">Pendiente</div><div class="sub">Sin publicar ni enviar: requiere aprobación</div></div></div><h2>Trazabilidad</h2><div class='card'><p class='sub'>Fuente: tickets.csv, teams.csv. Periodo: Tickets de 2026-04-01 a 2026-09-30. Aprobado por Demostración el (fecha de ejecución).</p><details><summary>consultas/01_periodos.sql</summary><pre>-- Pregunta: ¿Cómo cambió el servicio entre trimestres?
+-- Grano: una fila por periodo
+
+WITH tickets_periodo AS (
+  SELECT CASE WHEN created_date &lt; &#x27;2026-07-01&#x27; THEN &#x27;abr-jun&#x27; ELSE &#x27;jul-sep&#x27; END AS period, first_response_min, resolution_hours, reopened, csat
+  FROM tickets
+), ordenados AS (
+  SELECT period, resolution_hours,
+         ROW_NUMBER() OVER (PARTITION BY period ORDER BY resolution_hours) AS posicion,
+         COUNT(*) OVER (PARTITION BY period) AS total
+  FROM tickets_periodo
+), medianas AS (
+  SELECT period, AVG(resolution_hours) AS median_hours
+  FROM ordenados
+  WHERE posicion IN ((total + 1) / 2, (total + 2) / 2)
+  GROUP BY period
+)
+SELECT t.period, COUNT(*) AS tickets,
+       1.0 * SUM(CASE WHEN first_response_min &lt;= (SELECT value FROM params WHERE name = &#x27;sla_minutos&#x27;) THEN 1 ELSE 0 END) / NULLIF(COUNT(t.first_response_min), 0) AS sla_rate,
+       m.median_hours,
+       1.0 * SUM(t.reopened) / NULLIF(COUNT(*), 0) AS reopen_rate,
+       1.0 * SUM(CASE WHEN t.csat &gt;= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT(t.csat), 0) AS csat_rate,
+       1.0 * COUNT(t.csat) / NULLIF(COUNT(*), 0) AS survey_rate
+FROM tickets_periodo AS t
+JOIN medianas AS m ON m.period = t.period
+GROUP BY t.period, m.median_hours
+ORDER BY t.period
+</pre></details><details><summary>consultas/02_mes_equipo.sql</summary><pre>-- Pregunta: ¿Desde cuándo cambia el cumplimiento de cada equipo?
+-- Grano: una fila por mes y equipo
+
+SELECT substr(created_date, 1, 7) AS month, e.team_name AS team, COUNT(*) AS tickets,
+       1.0 * SUM(CASE WHEN first_response_min &lt;= (SELECT value FROM params WHERE name = &#x27;sla_minutos&#x27;) THEN 1 ELSE 0 END) / NULLIF(COUNT(first_response_min), 0) AS sla_rate
+FROM tickets AS t
+JOIN teams AS e ON e.team_id = t.team_id
+GROUP BY month, team
+ORDER BY month, team
+</pre></details><details><summary>consultas/03_equipo_periodo.sql</summary><pre>-- Pregunta: ¿Qué equipo explica el cambio y con qué volumen?
+-- Grano: una fila por equipo y periodo
+
+SELECT e.team_name AS team, CASE WHEN created_date &lt; &#x27;2026-07-01&#x27; THEN &#x27;abr-jun&#x27; ELSE &#x27;jul-sep&#x27; END AS period, e.agents, COUNT(*) AS tickets,
+       1.0 * COUNT(*) / NULLIF(COUNT(DISTINCT created_date), 0) AS tickets_day,
+       COUNT(first_response_min) AS answered, SUM(CASE WHEN first_response_min &lt;= (SELECT value FROM params WHERE name = &#x27;sla_minutos&#x27;) THEN 1 ELSE 0 END) AS within_sla,
+       1.0 * SUM(CASE WHEN first_response_min &lt;= (SELECT value FROM params WHERE name = &#x27;sla_minutos&#x27;) THEN 1 ELSE 0 END) / NULLIF(COUNT(first_response_min), 0) AS sla_rate
+FROM tickets AS t
+JOIN teams AS e ON e.team_id = t.team_id
+GROUP BY team, period, e.agents
+ORDER BY team, period
+</pre></details><details><summary>consultas/04_facturacion.sql</summary><pre>-- Pregunta: ¿El cumplimiento de Facturación cambió más de lo esperable por azar?
+-- Grano: una fila por periodo, solo Facturación
+
+SELECT CASE WHEN created_date &lt; &#x27;2026-07-01&#x27; THEN &#x27;abr-jun&#x27; ELSE &#x27;jul-sep&#x27; END AS period, COUNT(first_response_min) AS answered, SUM(CASE WHEN first_response_min &lt;= (SELECT value FROM params WHERE name = &#x27;sla_minutos&#x27;) THEN 1 ELSE 0 END) AS within_sla
+FROM tickets
+WHERE team_id = &#x27;facturacion&#x27;
+GROUP BY period
+ORDER BY period
+</pre></details><details><summary>consultas/05_canal.sql</summary><pre>-- Pregunta: ¿El problema es del canal?
+-- Grano: una fila por canal, tercer trimestre
+
+SELECT channel, COUNT(*) AS tickets, 1.0 * SUM(CASE WHEN first_response_min &lt;= (SELECT value FROM params WHERE name = &#x27;sla_minutos&#x27;) THEN 1 ELSE 0 END) / NULLIF(COUNT(first_response_min), 0) AS sla_rate
+FROM tickets
+WHERE created_date &gt;= &#x27;2026-07-01&#x27;
+GROUP BY channel
+ORDER BY sla_rate DESC
+</pre></details><details><summary>bitacora_limpieza.md</summary><pre># Bitácora de limpieza
+
+Los archivos de `datos/raw` no se modifican.
+
+## teams
+
+| regla | filas afectadas |
+|---|---|
+| filas de entrada | 3 |
+| filas de salida | 3 |
+
+## tickets
+
+| regla | filas afectadas |
+|---|---|
+| filas de entrada | 3288 |
+| normalizar `team_id` | 51 |
+| normalizar `first_response_min` | 31 |
+| eliminar duplicados por ticket_id | 20 |
+| filas de salida | 3268 |
+</pre></details><details><summary>revision.md</summary><pre># Revisión automática: aprobado
+
+- [x] Resultados idénticos al repetir el plan aprobado
+- [x] Pruebas de datos superadas
+- [x] Cada métrica tiene definición completa
+- [x] Una sola definición por cifra
+- [x] Ninguna cifra sin métrica definida
+- [x] Tasas dentro de rango
+- [x] Sin cifras escritas a mano en los hallazgos
+- [x] Toda cifra de los hallazgos sale de un resultado
+- [x] Cada hallazgo declara evidencia, confianza y limitación
+- [x] Ningún hallazgo se apoya en un modelo que no validó
+- [x] El tablero usa resultados existentes y títulos sin cifras a mano
+- [x] Ningún visual ni relato usa un modelo que no validó
+
+## Advertencias
+
+- respuesta_registrada: 31 filas con aviso 
+</pre></details><details><summary>decisiones.md</summary><pre># Decisiones del caso
+
+Quién aprobó qué, y sobre qué versión de los archivos.
+
+## G1 aprobada · Pregunta, alcance y definiciones
+- Decide: Demostración (SIMULADA, solo para el ejemplo)
+- Fecha: (fecha de ejecución)
+- Huella: `355b94bd5b7b`
+- Archivos: caso.json, brief.md, metricas.json
+- Nota: -
+
+## G2 aprobada · Fuentes, plan y consultas
+- Decide: Demostración (SIMULADA, solo para el ejemplo)
+- Fecha: (fecha de ejecución)
+- Huella: `32a610612398`
+- Archivos: datos/raw/teams.csv, datos/raw/tickets.csv, limpieza.json, consultas/01_periodos.sql, consultas/02_mes_equipo.sql, consultas/03_equipo_periodo.sql, consultas/04_facturacion.sql, consultas/05_canal.sql, calidad.json, analisis.json, modelo_semantico.json, tablero.json
+- Nota: -
+
+## G3 aprobada · Hallazgos, supuestos y limitaciones
+- Decide: Demostración (SIMULADA, solo para el ejemplo)
+- Fecha: (fecha de ejecución)
+- Huella: `d16b20416525`
+- Archivos: revision.json, hallazgos.json, resultados/01_periodos.json, resultados/02_mes_equipo.json, resultados/03_equipo_periodo.json, resultados/04_facturacion.json, resultados/05_canal.json, resultados/calidad.json, resultados/estadistica.json
+- Nota: -
+</pre></details></div></main></body></html>
