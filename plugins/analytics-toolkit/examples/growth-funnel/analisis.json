@@ -1,0 +1,5 @@
+{
+  "analisis": [
+    {"id": "activacion_paid_social", "type": "proportions", "query": "05_paid_social_periods", "group_column": "period", "groups": ["ene-jun", "jul-sep"], "success": "activated", "total": "signups"}
+  ]
+}

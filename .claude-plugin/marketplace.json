@@ -1,0 +1,12 @@
+{
+  "name": "toolkit-analytics",
+  "description": "Flujos de analítica con IA, gobernanza y revisión humana para Data Analysts",
+  "owner": { "name": "toolkit-analytics" },
+  "plugins": [
+    {
+      "name": "analytics-toolkit",
+      "source": "./plugins/analytics-toolkit",
+      "description": "Del brief al tablero con compuertas humanas: datos, SQL, métricas, estadística y marketing analytics"
+    }
+  ]
+}

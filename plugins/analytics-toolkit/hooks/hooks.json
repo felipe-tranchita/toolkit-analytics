@@ -1,0 +1,29 @@
+{
+  "description": "Carga las reglas de gobernanza y protege compuertas y operaciones peligrosas",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/load_rules.py\" || python \"${CLAUDE_PLUGIN_ROOT}/hooks/load_rules.py\"" }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "^analytics-toolkit:",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/load_rules.py\" || python \"${CLAUDE_PLUGIN_ROOT}/hooks/load_rules.py\"" }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Write|Edit|MultiEdit|mcp__.*(send|post|publish|share|reply|forward).*",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.py\" || python \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.py\"" }
+        ]
+      }
+    ]
+  }
+}

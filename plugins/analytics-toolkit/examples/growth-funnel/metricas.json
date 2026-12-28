@@ -1,0 +1,177 @@
+{
+  "dataset_note": "Datos sintéticos generados con semilla 42. No representan a ninguna empresa.",
+  "fuentes": [
+    "leads.csv: un registro por lead, con fechas de registro, activación, pago y baja",
+    "spend.csv: gasto y visitas por mes y canal"
+  ],
+  "parametros": {
+    "ventana_activacion_dias": 14,
+    "ventana_pago_dias": 60,
+    "margen_bruto": 0.8,
+    "tope_ltv_meses": 36
+  },
+  "dimensiones": [
+    "channel",
+    "month",
+    "cohort",
+    "period"
+  ],
+  "metricas": [
+    {
+      "id": "volumen",
+      "nombre": "Volumen del embudo",
+      "definicion": "Leads, registros, activados y clientes pagos contados por lead único, sin cuentas de prueba",
+      "formula": "COUNT por etapa",
+      "grano": "lead",
+      "unidad": "int",
+      "dueno": "Growth",
+      "columns": [
+        "visits",
+        "leads",
+        "signups",
+        "activated",
+        "paid",
+        "new_customers",
+        "customers",
+        "customers_per_month"
+      ]
+    },
+    {
+      "id": "signup_rate",
+      "nombre": "Tasa de registro",
+      "definicion": "Registros sobre leads",
+      "formula": "signups / leads",
+      "grano": "canal",
+      "unidad": "pct",
+      "dueno": "Growth",
+      "columns": [
+        "signup_rate"
+      ]
+    },
+    {
+      "id": "activation_rate",
+      "nombre": "Tasa de activación",
+      "definicion": "Registros que se activan dentro de 14 días",
+      "formula": "activated / signups",
+      "grano": "canal",
+      "unidad": "pct",
+      "dueno": "Producto",
+      "columns": [
+        "activation_rate"
+      ]
+    },
+    {
+      "id": "paid_rate",
+      "nombre": "Conversión a pago",
+      "definicion": "Registros que pagan dentro de 60 días",
+      "formula": "paid / signups",
+      "grano": "canal",
+      "unidad": "pct",
+      "dueno": "Growth",
+      "columns": [
+        "paid_rate",
+        "lead_to_paid"
+      ]
+    },
+    {
+      "id": "spend",
+      "nombre": "Gasto de adquisición",
+      "definicion": "Gasto del canal en el periodo, en USD (incluye incentivos de referidos y contenido)",
+      "formula": "SUM(spend_usd)",
+      "grano": "canal y mes",
+      "unidad": "usd",
+      "dueno": "Finanzas",
+      "columns": [
+        "spend",
+        "spend_per_month"
+      ]
+    },
+    {
+      "id": "cac",
+      "nombre": "CAC",
+      "definicion": "Gasto del canal sobre clientes pagos nuevos de ese canal. No incluye salarios ni herramientas",
+      "formula": "spend / new_customers",
+      "grano": "canal",
+      "unidad": "usd",
+      "dueno": "Growth",
+      "columns": [
+        "cac"
+      ]
+    },
+    {
+      "id": "arpa",
+      "nombre": "ARPA",
+      "definicion": "Ingreso mensual recurrente promedio por cliente nuevo",
+      "formula": "AVG(mrr_usd)",
+      "grano": "canal",
+      "unidad": "usd",
+      "dueno": "Finanzas",
+      "columns": [
+        "arpa",
+        "mrr"
+      ]
+    },
+    {
+      "id": "monthly_churn",
+      "nombre": "Churn mensual de logos",
+      "definicion": "Clientes que se dan de baja sobre meses-cliente observados (mes de 30 días)",
+      "formula": "bajas / meses-cliente",
+      "grano": "canal",
+      "unidad": "pct",
+      "dueno": "Customer Success",
+      "columns": [
+        "monthly_churn"
+      ]
+    },
+    {
+      "id": "ltv",
+      "nombre": "LTV",
+      "definicion": "Margen mensual por cliente dividido por el churn mensual, con tope de 36 meses. Margen bruto supuesto: 80 %",
+      "formula": "arpa * margen / churn",
+      "grano": "canal",
+      "unidad": "usd",
+      "dueno": "Finanzas",
+      "columns": [
+        "ltv"
+      ]
+    },
+    {
+      "id": "payback_months",
+      "nombre": "Payback",
+      "definicion": "Meses de margen necesarios para recuperar el CAC",
+      "formula": "cac / (arpa * margen)",
+      "grano": "canal",
+      "unidad": "months",
+      "dueno": "Finanzas",
+      "columns": [
+        "payback_months"
+      ]
+    },
+    {
+      "id": "ltv_cac",
+      "nombre": "LTV / CAC",
+      "definicion": "Valor de vida sobre costo de adquisición. Referencia habitual: 3 o más",
+      "formula": "ltv / cac",
+      "grano": "canal",
+      "unidad": "ratio",
+      "dueno": "Growth",
+      "columns": [
+        "ltv_cac"
+      ]
+    },
+    {
+      "id": "retention",
+      "nombre": "Retención de clientes por cohorte",
+      "definicion": "Porcentaje de clientes de la cohorte de pago que sigue activo a los 30, 60 y 90 días (solo cohortes con la ventana completa)",
+      "formula": "activos al día N / clientes",
+      "grano": "cohorte de mes de pago",
+      "unidad": "pct",
+      "dueno": "Customer Success",
+      "columns": [
+        "retention_m1",
+        "retention_m2",
+        "retention_m3"
+      ]
+    }
+  ]
+}

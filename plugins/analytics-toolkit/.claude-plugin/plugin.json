@@ -1,0 +1,7 @@
+{
+  "name": "analytics-toolkit",
+  "version": "0.1.0",
+  "description": "Del brief al tablero con compuertas humanas: datos, SQL, métricas, estadística y marketing analytics",
+  "author": { "name": "toolkit-analytics" },
+  "keywords": ["analytics", "growth", "marketing", "dashboard", "governance"]
+}

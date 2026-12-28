@@ -1,0 +1,208 @@
+{
+  "titulo": "Embudo de Growth 2026: dónde se está yendo el presupuesto",
+  "canal_destacado": "paid_social",
+  "resumen": "El gasto adicional del Q3 se concentró en social pago con una campaña de alcance amplio: el gasto mensual del canal pasó de {g1} a {g2} y los clientes nuevos por mes no crecieron ({c1} contra {c2}). Propuesta: frenar la campaña amplia y probar el traslado de presupuesto a canales con mejor retorno.",
+  "evidencia": {
+    "g1": {
+      "query": "05_paid_social_periods",
+      "column": "spend_per_month",
+      "format": "usd",
+      "where": {
+        "period": "ene-jun"
+      }
+    },
+    "g2": {
+      "query": "05_paid_social_periods",
+      "column": "spend_per_month",
+      "format": "usd",
+      "where": {
+        "period": "jul-sep"
+      }
+    },
+    "c1": {
+      "query": "05_paid_social_periods",
+      "column": "customers_per_month",
+      "format": "num",
+      "where": {
+        "period": "ene-jun"
+      }
+    },
+    "c2": {
+      "query": "05_paid_social_periods",
+      "column": "customers_per_month",
+      "format": "num",
+      "where": {
+        "period": "jul-sep"
+      }
+    }
+  },
+  "hallazgos": [
+    {
+      "id": "H-A",
+      "titulo": "La activación de social pago cayó a {a2} en el Q3",
+      "texto": "Entre enero y junio se activaba {a1} de los registros del canal; entre julio y septiembre, {a2}. La diferencia es de {d} (IC de confianza: {lo} a {hi}; {p}).",
+      "evidencia": {
+        "a1": {
+          "query": "05_paid_social_periods",
+          "column": "activation_rate",
+          "format": "pct",
+          "where": {
+            "period": "ene-jun"
+          }
+        },
+        "a2": {
+          "query": "05_paid_social_periods",
+          "column": "activation_rate",
+          "format": "pct",
+          "where": {
+            "period": "jul-sep"
+          }
+        },
+        "d": {
+          "query": "estadistica",
+          "column": "diff",
+          "format": "pp",
+          "where": {
+            "id": "activacion_paid_social"
+          }
+        },
+        "lo": {
+          "query": "estadistica",
+          "column": "ci_low",
+          "format": "pp",
+          "where": {
+            "id": "activacion_paid_social"
+          }
+        },
+        "hi": {
+          "query": "estadistica",
+          "column": "ci_high",
+          "format": "pp",
+          "where": {
+            "id": "activacion_paid_social"
+          }
+        },
+        "p": {
+          "query": "estadistica",
+          "column": "p_value",
+          "format": "pvalue",
+          "where": {
+            "id": "activacion_paid_social"
+          }
+        }
+      },
+      "confianza": "alta",
+      "limitacion": "La caída coincide con la campaña de alcance amplio, pero no hubo experimento controlado: no prueba causa."
+    },
+    {
+      "id": "H-B",
+      "titulo": "El CAC de social pago pasó de {k1} a {k2}",
+      "texto": "Con más gasto y peor activación, cada cliente nuevo del canal costó {k2} en el Q3 contra {k1} antes. En todo el periodo su LTV/CAC es {r}, bajo la referencia habitual.",
+      "evidencia": {
+        "k1": {
+          "query": "05_paid_social_periods",
+          "column": "cac",
+          "format": "usd",
+          "where": {
+            "period": "ene-jun"
+          }
+        },
+        "k2": {
+          "query": "05_paid_social_periods",
+          "column": "cac",
+          "format": "usd",
+          "where": {
+            "period": "jul-sep"
+          }
+        },
+        "r": {
+          "query": "02_unit_economics",
+          "column": "ltv_cac",
+          "format": "ratio",
+          "where": {
+            "channel": "paid_social"
+          }
+        }
+      },
+      "confianza": "media",
+      "limitacion": "Los clientes del Q3 son pocos y su churn se observa poco tiempo."
+    },
+    {
+      "id": "H-C",
+      "titulo": "Referidos y orgánico devuelven más por cada dólar",
+      "texto": "Referidos tiene LTV/CAC de {r1} y payback de {pb1}; orgánico, {r2} y {pb2}. Búsqueda paga queda en {r3} con payback de {pb3}.",
+      "evidencia": {
+        "r1": {
+          "query": "02_unit_economics",
+          "column": "ltv_cac",
+          "format": "ratio",
+          "where": {
+            "channel": "referral"
+          }
+        },
+        "pb1": {
+          "query": "02_unit_economics",
+          "column": "payback_months",
+          "format": "months",
+          "where": {
+            "channel": "referral"
+          }
+        },
+        "r2": {
+          "query": "02_unit_economics",
+          "column": "ltv_cac",
+          "format": "ratio",
+          "where": {
+            "channel": "organic"
+          }
+        },
+        "pb2": {
+          "query": "02_unit_economics",
+          "column": "payback_months",
+          "format": "months",
+          "where": {
+            "channel": "organic"
+          }
+        },
+        "r3": {
+          "query": "02_unit_economics",
+          "column": "ltv_cac",
+          "format": "ratio",
+          "where": {
+            "channel": "paid_search"
+          }
+        },
+        "pb3": {
+          "query": "02_unit_economics",
+          "column": "payback_months",
+          "format": "months",
+          "where": {
+            "channel": "paid_search"
+          }
+        }
+      },
+      "confianza": "media",
+      "limitacion": "Son promedios históricos: el retorno marginal baja al escalar y referidos depende de la base de clientes."
+    }
+  ],
+  "recomendaciones": [
+    {
+      "texto": "Pausar la campaña de alcance amplio y volver a la segmentación anterior de social pago; revisar la activación a las dos semanas."
+    },
+    {
+      "texto": "Probar con un experimento de presupuesto acotado si búsqueda paga y referidos sostienen su CAC al crecer."
+    },
+    {
+      "texto": "Acordar con Producto un umbral mínimo de activación por campaña antes de aumentar gasto."
+    }
+  ],
+  "supuestos": [
+    "Margen bruto del ochenta por ciento y tope de LTV de tres años, ambos definidos en las métricas aprobadas.",
+    "La atribución es de un solo toque: el canal registrado en el lead."
+  ],
+  "limitaciones": [
+    "Datos sintéticos: sirven para mostrar el método, no describen a ninguna empresa.",
+    "No se calcula NRR porque no hay datos de expansión o downgrade.",
+    "El CAC incluye solo gasto de canal, sin salarios ni herramientas."
+  ]
+}

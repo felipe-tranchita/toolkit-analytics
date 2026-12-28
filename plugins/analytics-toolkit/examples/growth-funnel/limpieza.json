@@ -1,0 +1,11 @@
+{
+  "tables": {
+    "leads": {
+      "normalize": {"channel": {"Paid Social": "paid_social", "paid-social": "paid_social", "PaidSearch": "paid_search", "Paid Search": "paid_search", "Organic ": "organic", "Referral": "referral"}},
+      "fill": {"company_size": "sin_dato"},
+      "dedupe_on": ["lead_id"],
+      "drop_if": [{"column": "is_test", "equals": "1", "reason": "cuentas de prueba"}],
+      "drop_if_before": [{"column": "paid_date", "before": "signup_date", "reason": "pago con fecha anterior al registro"}]
+    }
+  }
+}
