@@ -27,6 +27,13 @@ de guías o libros), *convención propia* (decisión del toolkit, se ajusta con 
 | `skills/metrics` | Ficha con definición, submétricas y fórmula | KPI Institute, *The KPI Dictionary*, vol. 1, p. 8 y 9 | Práctica profesional |
 | `skills/statistics` | Tamaño del efecto e intervalo, no solo el valor p | OpenIntro Statistics; corrección de Holm para varias pruebas | Estándar |
 | `skills/dashboard` | Mostrar fuente y tratamiento de los datos | Dashboard Design Patterns, lineamientos | Práctica profesional |
+| `skills/visual-design` | Contraste 4,5:1 y 3:1; nada depende solo del color | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) | Estándar |
+| `skills/visual-design` | Gráfica según lo que se quiere mostrar | [FT Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/blob/main/visual-vocabulary/README.md) | Práctica profesional |
+| `skills/visual-design` | Patrón F como alerta | [Nielsen Norman Group](https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content/) | Estudio |
+| `skills/visual-design` | Patrón Z; límites de 12 elementos, 12 px y 100 KB | Sin estudio localizado | Convención propia |
+| `skills/visual-design` | SVG accesible con título y descripción | [Guía de visualización de la UE](https://data.europa.eu/apps/data-visualisation-guide/accessible-svg-and-aria) | Práctica profesional |
+| `skills/storytelling` | Contexto, idea central, foco y cierre con acción | *Storytelling with Data* (Knaflic, 2015), solo resúmenes públicos; pirámide de Minto | Práctica profesional |
+| `skills/storytelling` | Límites de palabras y argumentos | Diseño del toolkit | Convención propia |
 | `skills/marketing` | Trampas de CAC, LTV y cohortes | Por asignar en la fase B | Práctica profesional |
 
 Enlaces y alcance de lectura de cada fuente: sección 10 de la [SPEC](SPEC.md).

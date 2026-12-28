@@ -2,8 +2,6 @@
 
 **Respuesta:** [COMPLETAR]
 
-Cifras calculadas: `{resultado:id.columna|formato}`, tomadas de `resultados/`.
-
 ## Opciones comparadas
 
 [COMPLETAR]

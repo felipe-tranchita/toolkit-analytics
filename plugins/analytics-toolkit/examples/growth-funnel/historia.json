@@ -1,0 +1,126 @@
+{
+  "evidencia": {
+    "g1": {
+      "query": "05_paid_social_periods",
+      "column": "spend_per_month",
+      "format": "usd",
+      "where": {
+        "period": "ene-jun"
+      }
+    },
+    "g2": {
+      "query": "05_paid_social_periods",
+      "column": "spend_per_month",
+      "format": "usd",
+      "where": {
+        "period": "jul-sep"
+      }
+    },
+    "a1": {
+      "query": "05_paid_social_periods",
+      "column": "activation_rate",
+      "format": "pct",
+      "where": {
+        "period": "ene-jun"
+      }
+    },
+    "a2": {
+      "query": "05_paid_social_periods",
+      "column": "activation_rate",
+      "format": "pct",
+      "where": {
+        "period": "jul-sep"
+      }
+    },
+    "k1": {
+      "query": "05_paid_social_periods",
+      "column": "cac",
+      "format": "usd",
+      "where": {
+        "period": "ene-jun"
+      }
+    },
+    "k2": {
+      "query": "05_paid_social_periods",
+      "column": "cac",
+      "format": "usd",
+      "where": {
+        "period": "jul-sep"
+      }
+    },
+    "r": {
+      "query": "02_unit_economics",
+      "column": "ltv_cac",
+      "format": "ratio",
+      "where": {
+        "channel": "paid_social"
+      }
+    },
+    "ref": {
+      "param": "referencia_ltv_cac",
+      "format": "ratio"
+    }
+  },
+  "idea_central": "Social pago gasta más y no trae más clientes: conviene pausar la campaña amplia y probar canales con mejor retorno",
+  "situacion": "Growth invierte cada mes en cinco canales de adquisición.",
+  "complicacion": "Desde julio el gasto mensual de social pago pasó de {g1} a {g2}, sin más clientes nuevos.",
+  "pregunta": "¿A qué canal conviene mover presupuesto el próximo trimestre?",
+  "respuesta": "Pausar la campaña de alcance amplio de social pago y probar el traslado de su presupuesto a canales con mejor retorno.",
+  "argumentos": [
+    {
+      "titulo": "La activación de social pago cayó a {a2} en el Q3",
+      "texto": "Antes se activaba {a1} de los registros. La caída coincide con la campaña de alcance amplio.",
+      "visual": {
+        "tipo": "lineas",
+        "titulo": "Activación mensual",
+        "subtitulo": "Registros activados dentro de la ventana, por mes de creación",
+        "query": "03_monthly_trend",
+        "x": "month",
+        "y": "activation_rate",
+        "serie": "channel",
+        "destacar": "paid_social",
+        "format": "pct"
+      }
+    },
+    {
+      "titulo": "Cada cliente nuevo del canal cuesta casi el doble",
+      "texto": "El CAC de social pago pasó de {k1} a {k2}.",
+      "visual": {
+        "tipo": "barras",
+        "titulo": "CAC de social pago",
+        "subtitulo": "Gasto del canal sobre sus clientes nuevos, por periodo",
+        "query": "05_paid_social_periods",
+        "categoria": "period",
+        "valor": "cac",
+        "format": "usd",
+        "orden": "consulta",
+        "destacar": "jul-sep"
+      }
+    },
+    {
+      "titulo": "Los demás canales devuelven más por cada dólar",
+      "texto": "Social pago devuelve {r} su costo, bajo la referencia de {ref}. Los otros cuatro la superan.",
+      "visual": {
+        "tipo": "barras",
+        "titulo": "Retorno por canal",
+        "subtitulo": "LTV sobre CAC, todo el periodo",
+        "query": "02_unit_economics",
+        "categoria": "channel",
+        "valor": "ltv_cac",
+        "format": "ratio",
+        "destacar": "paid_social",
+        "referencia": {
+          "param": "referencia_ltv_cac",
+          "texto": "referencia"
+        }
+      }
+    }
+  ],
+  "decision": {
+    "accion": "Pausar la campaña amplia y aprobar una prueba de presupuesto acotado",
+    "responsable": "Dirección de Growth",
+    "fecha": "Antes de planear el próximo trimestre",
+    "riesgo": "El gasto sigue creciendo sin sumar clientes."
+  },
+  "limite": "No hubo experimento: la coincidencia con la campaña no prueba causa, y el retorno puede bajar al escalar otros canales."
+}

@@ -1,20 +1,33 @@
 ---
 name: dashboard
-description: Genera un tablero HTML autocontenido desde resultados aprobados, con compuertas, definiciones y trazabilidad. Úsalo cuando pidan un tablero, reporte visual o entregable de un caso.
+description: Diseña un tablero HTML desde resultados aprobados, con indicadores, gráficas, definiciones y trazabilidad. Úsalo cuando pidan un tablero o reporte visual de un caso. Para definir los KPI usa metrics; para llevarlo a Power BI, Tableau o Looker, bi-delivery.
 ---
 
 # dashboard
 
-`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tk.py" render --case <caso>` escribe `entregables/tablero.html`.
-Exige G1, G2 y G3 vigentes; si falta una, no la saltes: pide la aprobación. Los «no lo sé» de la entrevista aparecen
-como supuestos por confirmar.
+Archivo: `tablero.json` (G2 en la ruta `bi`, G3 en las demás)
 
-El texto sale de `hallazgos.json`:
-`titulo, canal_destacado, resumen, evidencia, hallazgos[{id,titulo,texto,evidencia,confianza,limitacion}],
-recomendaciones[{texto,evidencia}], supuestos[], limitaciones[]`.
-Las cifras van como `{marcador}` con `evidencia.marcador = {query, where, column, format}` (o `{param, format}`).
-Formatos: `int, num, pct, pp, usd, months, ratio, pvalue, text`.
+Sirve para cualquier forma de datos: cada bloque señala un resultado. Las reglas visuales y la elección de gráfica están en
+el skill `visual-design`. El título, el resumen y los hallazgos salen de `hallazgos.json`; no los repitas aquí.
 
-El renderizador actual es para casos de embudo: usa las consultas `01_funnel_by_channel`, `02_unit_economics`,
-`03_monthly_trend`, `04_cohorts` y `06_totals` con las columnas del ejemplo. Para otra forma de datos, dilo y
-acuerda si se construye el tablero a mano citando los resultados.
+```
+usuario, decision, etiquetas{valor: texto}
+bloques[{tipo, titulo, subtitulo, query, where, format, destacar, referencia{param, texto}, ...}]
+```
+
+| `tipo` | Campos propios |
+|---|---|
+| `kpi` | `column`, `comparar{where o column, texto}`, `sentido` (sube o baja) |
+| `barras` | `categoria, valor`; `orden: "consulta"` respeta el orden de la consulta |
+| `lineas` | `x, y, serie` |
+| `apilada` | `categoria, serie, valor` |
+| `histograma` | `valor, clases` |
+| `dispersion` | `x, y, nombre_x, nombre_y, etiqueta, format_x` |
+| `cascada`, `embudo` | `columnas[{column, texto}]` sobre una sola fila; en la cascada, `total: true` en los extremos |
+| `calor` | `fila, columnas[{column, texto}]` |
+| `tabla` | `columnas[{column, texto, format}]` |
+
+- Hasta 12 bloques: primero los indicadores (cinco como máximo), después el detalle.
+- Cada bloque ayuda a la `decision`. Si no cambiaría nada, sobra.
+- Un título con cifra usa marcadores y `evidencia`, igual que los hallazgos.
+- Los umbrales viven en `parametros` de `metricas.json` y se citan con `referencia`.

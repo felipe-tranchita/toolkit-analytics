@@ -87,7 +87,7 @@ h2{font-size:20px;margin:36px 0 12px}h3{font-size:16px;line-height:1.35;margin:0
 .tag{display:inline-block;border:1px solid var(--linea);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--texto_suave)}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
 .wide{grid-template-columns:repeat(2,minmax(0,1fr))}.full,.pares>.card:last-child:nth-child(odd){grid-column:1/-1}
-@media(max-width:760px){.wide{grid-template-columns:minmax(0,1fr)}}
+@media screen and (max-width:760px){.wide{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--superficie);border:1px solid var(--linea);border-radius:10px;padding:16px 18px;min-width:0}
 .big{font-size:32px;font-weight:650;line-height:1.2}
 .bueno{color:var(--positivo)}.malo{color:var(--negativo)}

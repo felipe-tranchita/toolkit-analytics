@@ -6,7 +6,7 @@ from .evidence import fmt
 from .svg import document, line, rect, svg_problems, text, width_of, wrap
 from .theme import esc, ink_on, table
 
-W, ROW, BAR = 520, 34, 20
+W, ROW, BAR = 480, 34, 20
 
 
 class Style:
@@ -88,7 +88,7 @@ def lines(rows, s, reference=None):
     values = [r[ys] for r in rows if r[ys] is not None] + ([reference] if reference is not None else [])
     top, step = nice(max(values))
     bottom_value = 0 if min(values) >= 0 else -nice(-min(values))[0]
-    full, height, left, right = 1040, 300, 78, 150 if by else 70
+    full, height, left, right = (W, 230, 66, 96) if s.spec.get("compacto") else (1040, 300, 78, 150 if by else 70)
 
     def px(i):
         return left + i * (full - left - right) / max(len(periods) - 1, 1)
@@ -100,7 +100,7 @@ def lines(rows, s, reference=None):
     while tick <= top + step / 2:
         out += [line(left, py(tick), full - right, py(tick), s.c["linea"]), text(left - 10, py(tick) + 5, axis(tick, kind), s.c["texto_suave"], 14, "end")]
         tick += step
-    every = max(1, math.ceil(len(periods) / 10))
+    every = max(1, math.ceil(len(periods) / (4 if s.spec.get("compacto") else 10)))
     out += [text(px(i), height - 6, s.name(p), s.c["texto_suave"], 14, "middle") for i, p in enumerate(periods) if i % every == 0]
     ends = []
     for index, name in sorted(enumerate(names), key=lambda n: n[1] == chosen):

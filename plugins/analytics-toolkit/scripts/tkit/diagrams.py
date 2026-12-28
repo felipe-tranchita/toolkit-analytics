@@ -13,7 +13,7 @@ BOX_W, GAP_X, GAP_Y, PAD = 160, 46, 26, 20
 class Canvas:
     def __init__(self, brand):
         self.colors, self.font = brand["colores"], brand["tipografia"]
-        self.under, self.over, self.boxes = [], [], {}
+        self.under, self.over, self.boxes, self.labels = [], [], {}, []
 
     def node(self, key, x, y, w, label, strong=False, kind="caja", h=None):
         lines = wrap(label, w - 20, max_lines=5)
@@ -33,14 +33,27 @@ class Canvas:
         tips = [(x, y), (x - 8 * dx - 4.5 * dy, y - 8 * dy - 4.5 * dx), (x - 8 * dx + 4.5 * dy, y - 8 * dy + 4.5 * dx)]
         self.under.append('<polygon points="{}" fill="{}"/>'.format(" ".join("{:.1f},{:.1f}".format(*p) for p in tips), color))
         if label:
-            self.over.append(text(points[0][0] + 6, points[0][1] - 6, label, color, 14))
+            # Horizontal: sobre el tramo que llega. Vertical: al lado del tramo que sale.
+            size = width_of(label)
+            x, y = (x - 12 - size, y - 7) if dx else (points[0][0] + 7, points[0][1] + (16 if points[1][1] > points[0][1] else -7))
+            self.labels.append((x, y - 11, size, 14, label))
+            self.over.append(text(x, y, label, color, 14))
 
     def finish(self, width, height, spec):
+        for i, (x, y, w, h, label) in enumerate(self.labels):
+            for bx, by, bw, bh in list(self.boxes.values()) + [other[:4] for other in self.labels[:i]]:
+                if x < bx + bw and x + w > bx and y < by + bh and y + h > by:
+                    raise GateError("Diagrama: el texto '{}' de una conexión choca con otro elemento; acórtalo o reordena los nodos".format(label))
         return document(width, height, spec["titulo"], spec["descripcion"], "".join(self.under + self.over), self.font)
 
 
 def _height(label, w=BOX_W):
     return max(48, len(wrap(label, w - 20, max_lines=5)) * 17.5 + 20)
+
+
+def _gap(links, base):
+    """Espacio entre columnas: el texto de una conexión debe caber sin tocar las cajas."""
+    return max([base] + [width_of(l["texto"]) + 40 for l in links if l.get("texto")])
 
 
 def _crosses(points, boxes, skip):
@@ -59,7 +72,7 @@ def _connect(canvas, links, bottom):
         ya, yb, right, left = a[1] + a[3] / 2, b[1] + b[3] / 2, a[0] + a[2], b[0]
         options, skip = [], (link["de"], link["a"])
         if left > right:
-            for bend in (right + GAP_X * 0.45, left - GAP_X * 0.45):
+            for bend in (right + 20, left - 20):
                 options.append([(right, ya), (left, yb)] if abs(ya - yb) < 1 else [(right, ya), (bend, ya), (bend, yb), (left, yb)])
         elif a[0] == b[0]:
             middle = a[0] + a[2] / 2
@@ -97,9 +110,9 @@ def _graph(spec, brand):
         raise GateError("Diagrama: máximo 5 columnas; divide en vista general y detalle")
     top = 44 if groups else PAD
     heights = [sum(_height(n["texto"]) for n in c) + GAP_Y * (len(c) - 1) for c in columns if c]
-    tallest = max(heights)
+    tallest, gap = max(heights), _gap(links, GAP_X)
     for index, column in enumerate(columns):
-        x = PAD + index * (BOX_W + GAP_X)
+        x = PAD + index * (BOX_W + gap)
         if groups:
             canvas.over.append(block(x + BOX_W / 2, 22, [groups[index]], canvas.colors["texto_suave"], 14, weight=600))
             canvas.under.append(rect(x - 12, 36, BOX_W + 24, tallest + 24, canvas.colors["fondo"], radius=8))
@@ -108,7 +121,7 @@ def _graph(spec, brand):
             canvas.node(node["id"], x, y, BOX_W, node["texto"], node.get("destacar"), "inicio" if node.get("inicio") else "caja")
             y += _height(node["texto"]) + GAP_Y
     bottom = _connect(canvas, links, top + 4 + tallest + (8 if groups else 0))
-    return canvas.finish(PAD * 2 + len(columns) * (BOX_W + GAP_X) - GAP_X, bottom + PAD, spec)
+    return canvas.finish(PAD * 2 + len(columns) * (BOX_W + gap) - gap, bottom + PAD, spec)
 
 
 def _lanes(spec, brand):
@@ -121,7 +134,7 @@ def _lanes(spec, brand):
     count = max(layer.values()) + 1
     if count > 6:
         raise GateError("Proceso: máximo 6 columnas; divide en vista general y detalle")
-    w, head, gap = 118, 100, 34
+    w, head, gap = 118, 100, _gap(links, 34)
     lane_h = max(_height(s["texto"], w) for s in steps) + 34
     total = head + 20 + count * (w + gap)
     for index, lane in enumerate(lanes):
