@@ -35,9 +35,21 @@ def nice(top):
     return step * math.ceil(top / step - 1e-9), step
 
 
+def nice_range(low, high):
+    """(mínimo, máximo, paso) redondos que incluyen el cero."""
+    low, high = min(0, low), max(0, high)
+    step = nice(high - low)[1]
+    return 0.0 - step * math.ceil(-low / step - 1e-9), step * math.ceil(high / step - 1e-9), step
+
+
+def label_room(shown):
+    """Espacio para la cifra más larga: así ninguna se corta en el borde."""
+    return max(width_of(t) for t in shown) * 1.12 + 14
+
+
 def axis(value, kind):
     """Etiqueta de eje: sin decimales que no aportan."""
-    return fmt(value, kind).replace(",0 ", " ").replace(",0×", "×")
+    return fmt(0 if abs(value) < 1e-9 else value, kind).replace(",0 ", " ").replace(",0×", "×")
 
 
 def _reference(s, value, position, height, out):
@@ -56,8 +68,10 @@ def bars(rows, s, reference=None):
     names = [wrap(s.name(r[category]), 150, 14, 1)[0] if width_of(s.name(r[category])) <= 150 else s.name(r[category]) for r in rows]
     left = min(170, max(width_of(n) for n in names) + 12)
     names = [n if width_of(n) <= left - 8 else n[:int((left - 20) / 8)] + "…" for n in names]
-    room = W - left - 90 - (70 if low < 0 else 0)
-    scale, zero = room / ((high - low) or 1), left + (70 if low < 0 else 0)
+    edge = label_room([fmt(r[value], kind) for r in rows])
+    before = edge if low < 0 else 0
+    room = W - left - edge - before
+    scale, zero = room / ((high - low) or 1), left + before
     zero += -low * scale
     out, height = [], ROW * len(rows) + 4
     for index, (row, label) in enumerate(zip(rows, names)):
@@ -86,9 +100,13 @@ def lines(rows, s, reference=None):
     if by and chosen is None and len(names) > len(s.series):
         raise GateError("Líneas: con más de {} series usa 'destacar'".format(len(s.series)))
     values = [r[ys] for r in rows if r[ys] is not None] + ([reference] if reference is not None else [])
-    top, step = nice(max(values))
-    bottom_value = 0 if min(values) >= 0 else -nice(-min(values))[0]
+    values += [r[c] for r in rows for c in s.spec.get("banda", []) if r[c] is not None]
+    bottom_value, top, step = nice_range(min(values), max(values))
     full, height, left, right = (W, 230, 66, 96) if s.spec.get("compacto") else (1040, 300, 78, 150 if by else 70)
+
+    left = max(left, max(width_of(axis(v, kind)) for v in (bottom_value, top)) + 14)
+    if not by:
+        right = max(right, width_of(fmt(rows[-1][ys], kind)) * 1.12 + 14)
 
     def px(i):
         return left + i * (full - left - right) / max(len(periods) - 1, 1)
@@ -102,6 +120,11 @@ def lines(rows, s, reference=None):
         tick += step
     every = max(1, math.ceil(len(periods) / (4 if s.spec.get("compacto") else 10)))
     out += [text(px(i), height - 6, s.name(p), s.c["texto_suave"], 14, "middle") for i, p in enumerate(periods) if i % every == 0]
+    if s.spec.get("banda"):
+        low, high = s.spec["banda"]
+        area = [r for r in rows if r[low] is not None and r[high] is not None]
+        edge = [(r[xs], r[high]) for r in area] + [(r[xs], r[low]) for r in reversed(area)]
+        out.append('<polygon fill="{}" fill-opacity="0.15" points="{}"/>'.format(s.c["principal"], " ".join("{:.1f},{:.1f}".format(px(periods.index(p)), py(v)) for p, v in edge)))
     ends = []
     for index, name in sorted(enumerate(names), key=lambda n: n[1] == chosen):
         points = [(px(periods.index(r[xs])), py(r[ys]), r) for r in rows if (not by or r[by] == name) and r[ys] is not None]
@@ -220,7 +243,7 @@ def waterfall(rows, s, _=None):
     low, high = min(0, min(min(a, b) for _, _, a, b in spans)), max(max(a, b) for _, _, a, b in spans)
     # Solo los totales parten de cero; la escala siempre lo incluye.
     left, out = min(180, max(width_of(x["texto"]) for x in steps) + 12), []
-    scale = (W - left - 90) / ((high - low) or 1)
+    scale = (W - left - label_room(["+" + fmt(a, kind) for _, a, _, _ in spans])) / ((high - low) or 1)
     for i, (step, amount, start, end) in enumerate(spans):
         y, x = i * ROW + 7, left + (min(start, end) - low) * scale
         color = s.c["neutro"] if step.get("total") else s.c["positivo"] if amount >= 0 else s.c["negativo"]
@@ -239,7 +262,7 @@ def funnel(rows, s, _=None):
         raise GateError("Embudo: cada etapa debe ser igual o menor que la anterior")
     left, out, y = min(180, max(width_of(c["texto"]) for c in steps) + 12), [], 6
     for i, (step, amount) in enumerate(zip(steps, values)):
-        size = amount / values[0] * (W - left - 80)
+        size = amount / values[0] * (W - left - label_room([fmt(v, "int") for v in values]))
         out += [text(0, y + 17, step["texto"], s.c["texto"], 14), rect(left, y, size, 24, s.c["principal"], radius=3, title="{}: {}".format(step["texto"], fmt(amount, "int"))),
                 text(left + size + 7, y + 17, fmt(amount, "int"), s.c["texto"], 14, weight=600)]
         if i + 1 < len(values):
@@ -284,7 +307,7 @@ TYPES = {
 
 def columns_used(spec):
     used = [spec[k] for k in ("categoria", "valor", "serie", "x", "y", "fila", "etiqueta", "column") if spec.get(k)]
-    return used + [c["column"] for c in spec.get("columnas", [])]
+    return used + list(spec.get("banda", [])) + [c["column"] for c in spec.get("columnas", [])]
 
 
 def draw(rows, spec, brand, labels, reference=None):

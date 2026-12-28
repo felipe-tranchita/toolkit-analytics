@@ -1,0 +1,80 @@
+{
+  "dataset_note": "Datos sintéticos generados con semilla 31. No representan a ninguna empresa.",
+  "fuentes": [
+    "budget.csv: presupuesto por mes y línea",
+    "actuals.csv: real por mes y línea"
+  ],
+  "parametros": {
+    "tolerancia_variacion": 0.05
+  },
+  "dimensiones": [
+    "month",
+    "line",
+    "periodo"
+  ],
+  "metricas": [
+    {
+      "id": "unidades",
+      "nombre": "Unidades",
+      "definicion": "Unidades vendidas",
+      "formula": "SUM(units)",
+      "grano": "línea",
+      "unidad": "int",
+      "dueno": "Ventas",
+      "columns": [
+        "units_plan",
+        "units_real"
+      ]
+    },
+    {
+      "id": "ingreso",
+      "nombre": "Ingreso",
+      "definicion": "Ingreso reconocido en USD, antes de impuestos",
+      "formula": "SUM(revenue_usd)",
+      "grano": "línea",
+      "unidad": "usd",
+      "dueno": "Finanzas",
+      "columns": [
+        "revenue_plan",
+        "revenue_real"
+      ]
+    },
+    {
+      "id": "variacion",
+      "nombre": "Variación de ingreso",
+      "definicion": "Real menos presupuesto",
+      "formula": "revenue_real - revenue_plan",
+      "grano": "línea",
+      "unidad": "usd",
+      "dueno": "Finanzas",
+      "columns": [
+        "variance"
+      ]
+    },
+    {
+      "id": "variacion_pct",
+      "nombre": "Variación relativa",
+      "definicion": "Variación sobre presupuesto",
+      "formula": "variance / revenue_plan",
+      "grano": "línea",
+      "unidad": "pct",
+      "dueno": "Finanzas",
+      "columns": [
+        "variance_share"
+      ]
+    },
+    {
+      "id": "margen",
+      "nombre": "Margen bruto",
+      "definicion": "Ingreso menos costo directo, sobre ingreso",
+      "formula": "(revenue - cost) / revenue",
+      "grano": "línea",
+      "unidad": "pct",
+      "dueno": "Finanzas",
+      "columns": [
+        "margin_plan",
+        "margin_real"
+      ]
+    }
+  ]
+}

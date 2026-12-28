@@ -1,0 +1,74 @@
+{
+  "analisis": [
+    {
+      "id": "llamadas",
+      "pregunta": "¿Cuántas llamadas se esperan por día?",
+      "type": "forecast",
+      "query": "01_diario",
+      "time": "call_date",
+      "column": "calls",
+      "horizonte": {
+        "param": "dias_a_pronosticar"
+      },
+      "estacionalidad": 7
+    },
+    {
+      "id": "agentes",
+      "pregunta": "¿Cuántos agentes hacen falta en la hora pico con el volumen esperado?",
+      "type": "staffing",
+      "query": "detalle_llamadas",
+      "group_column": "id",
+      "volumen": "pronostico",
+      "parte_intervalo": {
+        "query": "03_hora_pico",
+        "column": "hour_share"
+      },
+      "duracion_seg": {
+        "query": "03_hora_pico",
+        "column": "handle_seconds"
+      },
+      "intervalo_min": 60,
+      "espera_seg": {
+        "param": "espera_segundos"
+      },
+      "nivel_servicio": {
+        "param": "nivel_servicio"
+      },
+      "reductores": {
+        "param": "reductores"
+      },
+      "ocupacion_maxima": {
+        "param": "ocupacion_maxima"
+      }
+    },
+    {
+      "id": "agentes_alto",
+      "pregunta": "¿Y si el volumen llega al extremo alto del intervalo?",
+      "type": "staffing",
+      "query": "detalle_llamadas",
+      "group_column": "id",
+      "volumen": "alto",
+      "parte_intervalo": {
+        "query": "03_hora_pico",
+        "column": "hour_share"
+      },
+      "duracion_seg": {
+        "query": "03_hora_pico",
+        "column": "handle_seconds"
+      },
+      "intervalo_min": 60,
+      "espera_seg": {
+        "param": "espera_segundos"
+      },
+      "nivel_servicio": {
+        "param": "nivel_servicio"
+      },
+      "reductores": {
+        "param": "reductores"
+      },
+      "ocupacion_maxima": {
+        "param": "ocupacion_maxima"
+      }
+    }
+  ]
+}

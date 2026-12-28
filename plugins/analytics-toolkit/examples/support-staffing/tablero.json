@@ -1,0 +1,105 @@
+{
+  "usuario": "Planeación de turnos",
+  "decision": "Agentes a programar en las próximas dos semanas",
+  "etiquetas": {
+    "real": "Real",
+    "pronostico": "Pronóstico"
+  },
+  "bloques": [
+    {
+      "tipo": "kpi",
+      "titulo": "Agentes a programar, día más cargado",
+      "subtitulo": "Hora pico, con descansos y ausencias",
+      "query": "estadistica",
+      "where": {
+        "id": "agentes"
+      },
+      "column": "programados_maximo",
+      "format": "int"
+    },
+    {
+      "tipo": "kpi",
+      "titulo": "Si el volumen llega alto",
+      "subtitulo": "Mismo día, extremo alto del intervalo",
+      "query": "estadistica",
+      "where": {
+        "id": "agentes_alto"
+      },
+      "column": "programados_maximo",
+      "format": "int"
+    },
+    {
+      "tipo": "kpi",
+      "titulo": "Error del pronóstico",
+      "subtitulo": "Llamadas por día, en días que el modelo no vio",
+      "query": "estadistica",
+      "where": {
+        "id": "llamadas"
+      },
+      "column": "error_final",
+      "format": "num",
+      "sentido": "baja",
+      "comparar": {
+        "column": "error_ingenuo_final",
+        "texto": "repetir la semana anterior"
+      }
+    },
+    {
+      "tipo": "lineas",
+      "titulo": "Se espera el mismo patrón semanal",
+      "subtitulo": "Llamadas por día; la banda contiene cerca de ocho de cada diez días",
+      "query": "detalle_llamadas",
+      "x": "id",
+      "y": "valor",
+      "serie": "serie",
+      "destacar": "pronostico",
+      "banda": [
+        "bajo",
+        "alto"
+      ],
+      "format": "int"
+    },
+    {
+      "tipo": "barras",
+      "titulo": "La carga se concentra a media mañana y a media tarde",
+      "subtitulo": "Parte de las llamadas del día por hora, últimas ocho semanas",
+      "query": "02_hora",
+      "categoria": "hour",
+      "valor": "hour_share",
+      "format": "pct",
+      "orden": "consulta"
+    },
+    {
+      "tipo": "tabla",
+      "titulo": "Agentes por día en la hora pico",
+      "subtitulo": "Atendiendo y programados, con el volumen esperado",
+      "query": "detalle_agentes",
+      "columnas": [
+        {
+          "column": "id",
+          "texto": "Día"
+        },
+        {
+          "column": "volumen",
+          "texto": "Llamadas hora pico",
+          "format": "int"
+        },
+        {
+          "column": "agentes",
+          "texto": "Atendiendo",
+          "format": "int"
+        },
+        {
+          "column": "programados",
+          "texto": "Programados",
+          "format": "int"
+        },
+        {
+          "column": "nivel_servicio",
+          "texto": "Nivel de servicio",
+          "format": "pct"
+        }
+      ]
+    }
+  ]
+}

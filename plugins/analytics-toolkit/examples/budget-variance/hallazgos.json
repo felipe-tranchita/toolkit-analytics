@@ -1,0 +1,105 @@
+{
+  "titulo": "Ingreso frente a presupuesto: la diferencia es de mezcla, no de volumen",
+  "resumen": "El ingreso quedó {v} frente al presupuesto ({p}). Se vendieron casi las mismas unidades, pero más de Soporte y menos de Servicios y Licencias, que valen más.",
+  "evidencia": {
+    "v": {
+      "query": "02_total",
+      "column": "variance",
+      "format": "usd",
+      "where": {
+        "periodo": "total"
+      }
+    },
+    "p": {
+      "query": "02_total",
+      "column": "variance_share",
+      "format": "pct",
+      "where": {
+        "periodo": "total"
+      }
+    }
+  },
+  "hallazgos": [
+    {
+      "id": "H-A",
+      "titulo": "La mezcla aporta {m} de la diferencia",
+      "texto": "El volumen total aporta {vol}, la mezcla {m} y el precio {pr}. Los tres suman la variación completa.",
+      "evidencia": {
+        "m": {
+          "query": "estadistica",
+          "column": "mezcla",
+          "format": "usd",
+          "where": {
+            "id": "ingreso"
+          }
+        },
+        "vol": {
+          "query": "estadistica",
+          "column": "volumen",
+          "format": "usd",
+          "where": {
+            "id": "ingreso"
+          }
+        },
+        "pr": {
+          "query": "estadistica",
+          "column": "precio",
+          "format": "usd",
+          "where": {
+            "id": "ingreso"
+          }
+        }
+      },
+      "confianza": "alta",
+      "limitacion": "La descomposición es una cuenta, no explica por qué los clientes compraron otra línea."
+    },
+    {
+      "id": "H-B",
+      "titulo": "Servicios es la línea que más se aparta: {s}",
+      "texto": "Servicios queda en {s} y Licencias en {l}. Soporte compensa con {o}.",
+      "evidencia": {
+        "s": {
+          "query": "01_lineas",
+          "column": "variance",
+          "format": "usd",
+          "where": {
+            "line": "Servicios"
+          }
+        },
+        "l": {
+          "query": "01_lineas",
+          "column": "variance",
+          "format": "usd",
+          "where": {
+            "line": "Licencias"
+          }
+        },
+        "o": {
+          "query": "01_lineas",
+          "column": "variance",
+          "format": "usd",
+          "where": {
+            "line": "Soporte"
+          }
+        }
+      },
+      "confianza": "alta",
+      "limitacion": "No hay datos de oportunidades perdidas: no se sabe si falló la demanda o la capacidad."
+    }
+  ],
+  "recomendaciones": [
+    {
+      "texto": "Revisar con Ventas la cartera de Servicios y Licencias del último trimestre antes de ajustar la meta."
+    },
+    {
+      "texto": "Pedir la razón de los descuentos en Servicios y Soporte: el precio también resta."
+    }
+  ],
+  "supuestos": [
+    "Presupuesto y real usan la misma regla para reconocer ingreso."
+  ],
+  "limitaciones": [
+    "Datos sintéticos: sirven para mostrar el método, no describen a ninguna empresa.",
+    "No incluye gastos operativos: explica ingreso y margen bruto, no el resultado final."
+  ]
+}

@@ -35,6 +35,16 @@ class ChartTests(unittest.TestCase):
         big, small = sizes(self.draw([{"c": "a", "v": 100}, {"c": "b", "v": 25}], tipo="barras", categoria="c", valor="v"))
         self.assertAlmostEqual(big / small, 4, delta=0.02)
 
+    def test_long_labels_and_negatives_fit(self):
+        rows = [{"c": "a", "v": -9990205}, {"c": "b", "v": 8937446}]
+        for kind in ({"tipo": "barras", "categoria": "c", "valor": "v"}, {"tipo": "lineas", "x": "c", "y": "v"}):
+            self.assertIn("-US$ 9.990.205" if kind["tipo"] == "barras" else "US$ 8.937.446", self.draw(rows, format="usd", **kind))
+        one = [{"a": 9990205, "b": -46552, "d": 9943653}]
+        cols = [{"column": "a", "texto": "Inicio", "total": True}, {"column": "b", "texto": "Baja"}, {"column": "d", "texto": "Fin", "total": True}]
+        self.assertIn("-US$ 46.552", self.draw(one, tipo="cascada", columnas=cols, format="usd"))
+        low, high, _ = charts.nice_range(-0.084, -0.036)
+        self.assertTrue(-0.13 < low <= -0.084 and high == 0)
+
     def test_dishonest_or_unreadable_charts_are_rejected(self):
         with self.assertRaises(cases.GateError):  # la cascada no cuadra
             self.draw([{"a": 10, "b": -4, "d": 9}], tipo="cascada", columnas=[{"column": "a", "texto": "I", "total": True}, {"column": "b", "texto": "B"}, {"column": "d", "texto": "F", "total": True}])

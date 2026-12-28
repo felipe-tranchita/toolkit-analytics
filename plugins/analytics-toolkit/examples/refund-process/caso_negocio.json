@@ -2,6 +2,7 @@
   "moneda": "usd",
   "horizonte_meses": 24,
   "tasa_descuento_anual": 0.12,
+  "sensibilidad": 0.2,
   "escenarios": {
     "pesimista": {
       "beneficio": 0.6,

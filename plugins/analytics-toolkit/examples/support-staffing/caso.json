@@ -1,0 +1,23 @@
+{
+  "rutas": [
+    "data-analyst"
+  ],
+  "entrevista": {
+    "permisos": "Datos sintéticos, uso libre",
+    "sensibilidad": "Sin datos personales",
+    "decision": "Cuántos agentes programar en las próximas dos semanas",
+    "decide": "Jefatura de Operaciones de Soporte",
+    "pregunta": "¿Cuántas llamadas se esperan en los próximos 14 días y cuántos agentes hacen falta en la hora de mayor carga?",
+    "audiencia": "Planeación de turnos",
+    "formatos": [
+      "tablero"
+    ],
+    "periodo": "Llamadas de 2025-10-01 a 2026-09-30",
+    "poblacion": "Llamadas recibidas de 8 a 20 horas, todos los días",
+    "fuentes": [
+      "calls.csv"
+    ],
+    "criterio_exito": "Un pronóstico que supere repetir la semana anterior y un número de agentes por día",
+    "fecha": "2026-10-01"
+  }
+}

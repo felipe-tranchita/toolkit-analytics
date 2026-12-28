@@ -1,0 +1,122 @@
+{
+  "titulo": "Turnos de soporte: agentes para las próximas dos semanas",
+  "resumen": "El día más cargado necesita {p} agentes programados en la hora pico. El pronóstico se equivoca en {e} llamadas por día, contra {b} de repetir la semana anterior.",
+  "evidencia": {
+    "p": {
+      "query": "estadistica",
+      "column": "programados_maximo",
+      "format": "int",
+      "where": {
+        "id": "agentes"
+      }
+    },
+    "e": {
+      "query": "estadistica",
+      "column": "error_final",
+      "format": "num",
+      "where": {
+        "id": "llamadas"
+      }
+    },
+    "b": {
+      "query": "estadistica",
+      "column": "error_ingenuo_final",
+      "format": "num",
+      "where": {
+        "id": "llamadas"
+      }
+    }
+  },
+  "hallazgos": [
+    {
+      "id": "H-A",
+      "titulo": "El pronóstico mejora en {m} a la línea base",
+      "texto": "En los días que el modelo no vio, el error medio fue de {e} llamadas contra {b}. El intervalo contuvo {c} de esos días.",
+      "evidencia": {
+        "m": {
+          "query": "estadistica",
+          "column": "mejora_final",
+          "format": "pct",
+          "where": {
+            "id": "llamadas"
+          }
+        },
+        "e": {
+          "query": "estadistica",
+          "column": "error_final",
+          "format": "num",
+          "where": {
+            "id": "llamadas"
+          }
+        },
+        "b": {
+          "query": "estadistica",
+          "column": "error_ingenuo_final",
+          "format": "num",
+          "where": {
+            "id": "llamadas"
+          }
+        },
+        "c": {
+          "query": "estadistica",
+          "column": "cobertura_80",
+          "format": "pct",
+          "where": {
+            "id": "llamadas"
+          }
+        }
+      },
+      "confianza": "media",
+      "limitacion": "No conoce feriados, campañas ni fallas del servicio: ajústalo si alguno cae en el periodo."
+    },
+    {
+      "id": "H-B",
+      "titulo": "El día más cargado pide entre {p} y {q} agentes programados",
+      "texto": "Atendiendo a la vez hacen falta {a}. El resto cubre descansos, formación y ausencias según el supuesto aprobado.",
+      "evidencia": {
+        "p": {
+          "query": "estadistica",
+          "column": "programados_maximo",
+          "format": "int",
+          "where": {
+            "id": "agentes"
+          }
+        },
+        "q": {
+          "query": "estadistica",
+          "column": "programados_maximo",
+          "format": "int",
+          "where": {
+            "id": "agentes_alto"
+          }
+        },
+        "a": {
+          "query": "estadistica",
+          "column": "agentes_maximo",
+          "format": "int",
+          "where": {
+            "id": "agentes"
+          }
+        }
+      },
+      "confianza": "media",
+      "limitacion": "El cálculo supone que nadie cuelga mientras espera, así que tiende a pedir agentes de más."
+    }
+  ],
+  "recomendaciones": [
+    {
+      "texto": "Programar el volumen esperado y tener un plan de refuerzo para los días cercanos al extremo alto."
+    },
+    {
+      "texto": "Medir la parte real de tiempo no disponible antes de contratar: cambia directamente los agentes a programar."
+    }
+  ],
+  "supuestos": [
+    "La hora pico mantiene la parte del día observada en las últimas ocho semanas.",
+    "Meta de servicio, tiempo no disponible y ocupación máxima son los parámetros aprobados."
+  ],
+  "limitaciones": [
+    "Datos sintéticos: sirven para mostrar el método, no describen a ninguna empresa.",
+    "Se dimensiona la hora pico; las demás horas necesitan menos agentes."
+  ]
+}

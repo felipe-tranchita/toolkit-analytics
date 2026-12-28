@@ -51,7 +51,11 @@ def compare_means(a, b, iterations=5000, seed=42):
         rng.shuffle(pooled)
         diff = statistics.mean(pooled[len(a):]) - statistics.mean(pooled[:len(a)])
         extreme += abs(diff) >= abs(observed) - 1e-12
-    return {"mean1": statistics.mean(a), "mean2": statistics.mean(b), "diff": observed,
+    # Intervalo de Welch con cuantil t aproximado.
+    va, vb = statistics.variance(a) / len(a), statistics.variance(b) / len(b)
+    df = (va + vb) ** 2 / (va ** 2 / (len(a) - 1) + vb ** 2 / (len(b) - 1)) if va + vb else 1e9
+    margin = (1.96 + 2.37 / df + 2.82 / df ** 2) * math.sqrt(va + vb)
+    return {"mean1": statistics.mean(a), "mean2": statistics.mean(b), "diff": observed, "ci_low": observed - margin, "ci_high": observed + margin,
             "n1": len(a), "n2": len(b), "p_value": (extreme + 1) / (iterations + 1)}
 
 
@@ -158,20 +162,42 @@ METHODS = {
 }
 
 
+def methods():
+    from .models import METHODS as advanced
+    return dict(METHODS, **advanced)
+
+
+def _values(item, results, params):
+    """Los campos pueden señalar un parámetro {param} o una celda {query, where, column}, en vez de copiar el número."""
+    from .sql import as_rows
+    ready = {}
+    for key, content in item.items():
+        if isinstance(content, dict) and "param" in content:
+            content = params[content["param"]]
+        elif isinstance(content, dict) and "query" in content:
+            found = [r for r in as_rows(results[content["query"]]) if all(r.get(k) == v for k, v in content.get("where", {}).items())]
+            if len(found) != 1:
+                raise GateError("analisis.json: '{}' de '{}' debe señalar una sola celda".format(key, item["id"]))
+            content = found[0][content["column"]]
+        ready[key] = content
+    return ready
+
+
 def analysis_problems(spec, queries):
-    found, seen = [], set()
+    found, seen, known = [], set(), methods()
     for item in spec.get("analisis", []):
         label = "analisis.json: '{}'".format(item.get("id"))
         if not item.get("id") or item["id"] in seen:
             found.append(label + " sin id o con id repetido")
         seen.add(item.get("id"))
-        if item.get("type") not in METHODS:
-            found.append("{} usa un tipo desconocido. Usa: {}".format(label, ", ".join(METHODS)))
+        if item.get("type") not in known:
+            found.append("{} usa un tipo desconocido. Usa: {}".format(label, ", ".join(known)))
             continue
         if not item.get("pregunta"):
             found.append(label + " no dice qué 'pregunta' responde")
-        found += ["{} necesita '{}'".format(label, k) for k in METHODS[item["type"]][0] if item.get(k) in (None, "", [])]
-        if item.get("query") not in queries:
+        found += ["{} necesita '{}'".format(label, k) for k in known[item["type"]][0] if item.get(k) in (None, "", [])]
+        # Un análisis puede partir del detalle de otro declarado antes.
+        if item.get("query") not in list(queries) + ["detalle_" + str(i) for i in seen - {item["id"]}]:
             found.append("{} usa la consulta '{}', que no existe".format(label, item.get("query")))
     return found
 
@@ -185,18 +211,22 @@ def _adjust(results):
         row["p_ajustado"] = highest
 
 
-def analyze(spec, results):
+def analyze(spec, results, params=None):
     """{nombre: resultado}: un resumen común en 'estadistica' y el detalle de cada análisis en 'detalle_<id>'."""
     from .sql import as_rows
-    summaries, output = [], {}
+    summaries, output, known = [], {}, methods()
     for item in spec.get("analisis", []):
         try:
-            summary, detail = METHODS[item["type"]][1](as_rows(results[item["query"]]), item)
+            available = dict(results, **output)
+            summary, detail = known[item["type"]][1](as_rows(available[item["query"]]), _values(item, available, params or {}))
         except KeyError as error:
-            raise GateError("analisis.json: '{}' usa una columna que no existe: {}".format(item["id"], error))
+            raise GateError("analisis.json: '{}' usa una columna, consulta o parámetro que no existe: {}".format(item["id"], error))
         except (TypeError, ValueError, ZeroDivisionError) as error:
             raise GateError("analisis.json: '{}' no se pudo calcular: {}".format(item["id"], error))
         summaries.append(dict(summary, id=item["id"], type=item["type"]))
+        # Lo que se calcula sobre un modelo no apto tampoco es apto.
+        if any(s.get("apto") == 0 and item["query"] == "detalle_" + s["id"] for s in summaries):
+            summaries[-1]["apto"] = 0
         if detail:
             output["detalle_" + item["id"]] = dict(detail, consulta="detalle_" + item["id"])
     _adjust(summaries)

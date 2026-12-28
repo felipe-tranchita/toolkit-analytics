@@ -85,7 +85,7 @@ def svg_problems(source):
             size, content = float(node.get("font-size", 0)), "".join(node.itertext())
             if size * scale < MIN_PX:
                 found.append("texto menor de 12 px: " + content)
-            span = width_of(content, size) * 0.9
+            span = width_of(content, size) * (1 if int(node.get("font-weight", 400)) >= 600 else 0.9)
             x = float(node.get("x")) - {"start": 0, "middle": span / 2, "end": span}[node.get("text-anchor", "start")]
             if x < -1 or x + span > width + 1 or not 0 <= float(node.get("y")) <= height:
                 found.append("texto fuera del lienzo: " + content)

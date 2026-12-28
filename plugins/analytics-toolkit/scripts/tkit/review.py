@@ -139,6 +139,15 @@ def review(case):
     if any(f in STORY_FORMATS for f in formats):
         from .story import story_problems
         report.check("La historia está completa y ligada a resultados", story_problems(case))
+    if uses_data(routes):
+        unfit = {r["id"] for r in _optional(case, "estadistica") if r.get("apto") == 0}
+        used = set()
+        for name, key in (("tablero.json", "bloques"), ("historia.json", "argumentos")):
+            content = read_json(os.path.join(case, name), {})
+            blocks = [b.get("visual", b) for b in content.get(key, [])]
+            used |= {str(b.get("query", ""))[len("detalle_"):] for b in blocks if str(b.get("query", "")).startswith("detalle_")}
+            used |= analyses_used(content.get("evidencia", {})).union(*[analyses_used(b.get("evidencia", {})) for b in blocks])
+        report.check("Ningún visual ni relato usa un modelo que no validó", sorted("'{}' no superó su validación".format(i) for i in unfit & used))
     if find(case, "diagramas/*.json"):
         from .diagrams import diagram_problems
         report.check("Los diagramas pasan sus controles", diagram_problems(case))

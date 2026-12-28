@@ -38,6 +38,15 @@ de guías o libros), *convención propia* (decisión del toolkit, se ajusta con 
 | `skills/visual-design` | SVG accesible con título y descripción | [Guía de visualización de la UE](https://data.europa.eu/apps/data-visualisation-guide/accessible-svg-and-aria) | Práctica profesional |
 | `skills/storytelling` | Contexto, idea central, foco y cierre con acción | *Storytelling with Data* (Knaflic, 2015), solo resúmenes públicos; pirámide de Minto | Práctica profesional |
 | `skills/storytelling` | Límites de palabras y argumentos | Diseño del toolkit | Convención propia |
-| `skills/marketing` | Trampas de CAC, LTV y cohortes | Por asignar en la fase B | Práctica profesional |
+| `skills/statistics` | Muestra previa y revisión del reparto en experimentos | Fabijan et al., [KDD 2019](https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/); el umbral de 0,001 es elección del toolkit | Estudio |
+| `skills/statistics` | Un solo cambio por unidad en antes y después: ignorar la correlación entre periodos exagera la certeza | Bertrand, Duflo y Mullainathan, [NBER 8841](https://nber.org/papers/w8841), resumen | Estudio |
+| `skills/statistics` | Diez casos por variable, solo como aviso: la regla tiene poco respaldo | van Smeden et al., [2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC5122171) | Estudio |
+| `skills/statistics` | Estabilidad de segmentos por remuestreo | Hennig, [clusterboot](https://search.r-project.org/CRAN/refmans/fpc/html/clusterboot.html); se usa Rand ajustado y umbral de 0,8 propios | Práctica profesional |
+| `skills/statistics` | Comparar con la referencia ingenua y validar por tramos en el tiempo | *Forecasting: Principles and Practice*, [5.8](https://otexts.com/fpp3/accuracy.html) y [5.10](https://otexts.com/fpp3/tscv.html) | Estándar |
+| `skills/statistics` | Márgenes exigidos para `apto` | Medidos con datos simulados sin patrón | Convención propia |
+| `skills/cs-ops` | Erlang C supone que nadie abandona y tiende a pedir agentes de más | Robbins, [comparación de Erlang A y C](https://myweb.ecu.edu/ROBBINST/PDFs/Comparing%20Erlang%20A%20and%20Erlang%20C%20-%20WP.pdf) | Estudio |
+| `skills/cs-ops` | Definiciones de servicio y reductores | Uso extendido del sector, sin fuente formal localizada | Práctica profesional |
+| `skills/finance` | Precio, volumen y mezcla; variación con la misma regla contable | Uso extendido en finanzas, sin fuente formal consultada | Práctica profesional |
+| `skills/marketing` | Trampas de CAC, LTV y cohortes | Uso extendido en Growth, sin fuente formal consultada | Práctica profesional |
 
 Enlaces y alcance de lectura de cada fuente: sección 10 de la [SPEC](SPEC.md).

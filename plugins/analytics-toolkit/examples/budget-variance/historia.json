@@ -1,0 +1,101 @@
+{
+  "evidencia": {
+    "v": {
+      "query": "02_total",
+      "column": "variance",
+      "format": "usd",
+      "where": {
+        "periodo": "total"
+      }
+    },
+    "m": {
+      "query": "estadistica",
+      "column": "mezcla",
+      "format": "usd",
+      "where": {
+        "id": "ingreso"
+      }
+    },
+    "pr": {
+      "query": "estadistica",
+      "column": "precio",
+      "format": "usd",
+      "where": {
+        "id": "ingreso"
+      }
+    },
+    "s": {
+      "query": "01_lineas",
+      "column": "variance",
+      "format": "usd",
+      "where": {
+        "line": "Servicios"
+      }
+    }
+  },
+  "idea_central": "El ingreso no cae por vender menos, sino por vender más de lo que vale menos",
+  "situacion": "El presupuesto de 2026 asumía una participación mayor de Servicios y Licencias.",
+  "complicacion": "De enero a septiembre el ingreso quedó {v} frente al presupuesto.",
+  "pregunta": "¿Qué corregir en el último trimestre?",
+  "respuesta": "Recuperar Servicios y Licencias antes de cambiar la meta: la diferencia de ingreso ({v}) es sobre todo de mezcla.",
+  "argumentos": [
+    {
+      "titulo": "La mezcla resta {m} y el precio {pr}",
+      "texto": "El volumen total casi no cambia el resultado.",
+      "visual": {
+        "tipo": "cascada",
+        "query": "estadistica",
+        "where": {
+          "id": "ingreso"
+        },
+        "format": "usd",
+        "columnas": [
+          {
+            "column": "inicial",
+            "texto": "Presupuesto",
+            "total": true
+          },
+          {
+            "column": "volumen",
+            "texto": "Volumen"
+          },
+          {
+            "column": "mezcla",
+            "texto": "Mezcla"
+          },
+          {
+            "column": "precio",
+            "texto": "Precio"
+          },
+          {
+            "column": "final",
+            "texto": "Real",
+            "total": true
+          }
+        ],
+        "titulo": "Del presupuesto al real",
+        "subtitulo": "Ingreso en USD, enero a septiembre"
+      }
+    },
+    {
+      "titulo": "Servicios concentra la mayor caída: {s}",
+      "texto": "Licencias también queda por debajo; Soporte compensa una parte.",
+      "visual": {
+        "tipo": "barras",
+        "titulo": "Variación por línea",
+        "subtitulo": "Ingreso real menos presupuesto, en USD",
+        "query": "01_lineas",
+        "categoria": "line",
+        "valor": "variance",
+        "format": "usd"
+      }
+    }
+  ],
+  "decision": {
+    "accion": "Revisar la cartera de Servicios y Licencias con Ventas",
+    "responsable": "Dirección Financiera",
+    "fecha": "Antes del cierre de octubre",
+    "riesgo": "La diferencia se repite todos los meses y el cierre anual queda por debajo."
+  },
+  "limite": "La descomposición muestra dónde está la diferencia, no por qué ocurrió."
+}

@@ -1,0 +1,130 @@
+{
+  "usuario": "Comité de Finanzas",
+  "decision": "Qué corregir en el último trimestre",
+  "etiquetas": {},
+  "bloques": [
+    {
+      "tipo": "kpi",
+      "titulo": "Ingreso real",
+      "subtitulo": "Enero a septiembre",
+      "query": "02_total",
+      "column": "revenue_real",
+      "format": "usd",
+      "sentido": "sube",
+      "comparar": {
+        "column": "revenue_plan",
+        "texto": "presupuesto"
+      }
+    },
+    {
+      "tipo": "kpi",
+      "titulo": "Margen bruto",
+      "subtitulo": "Sobre ingreso, enero a septiembre",
+      "query": "02_total",
+      "column": "margin_real",
+      "format": "pct",
+      "sentido": "sube",
+      "comparar": {
+        "column": "margin_plan",
+        "texto": "presupuesto"
+      }
+    },
+    {
+      "tipo": "kpi",
+      "titulo": "Variación de ingreso",
+      "subtitulo": "Real menos presupuesto",
+      "query": "02_total",
+      "column": "variance",
+      "format": "usd"
+    },
+    {
+      "tipo": "cascada",
+      "query": "estadistica",
+      "where": {
+        "id": "ingreso"
+      },
+      "format": "usd",
+      "columnas": [
+        {
+          "column": "inicial",
+          "texto": "Presupuesto",
+          "total": true
+        },
+        {
+          "column": "volumen",
+          "texto": "Volumen"
+        },
+        {
+          "column": "mezcla",
+          "texto": "Mezcla"
+        },
+        {
+          "column": "precio",
+          "texto": "Precio"
+        },
+        {
+          "column": "final",
+          "texto": "Real",
+          "total": true
+        }
+      ],
+      "titulo": "La mezcla explica la mayor parte de la diferencia",
+      "subtitulo": "Del ingreso presupuestado al real, en USD"
+    },
+    {
+      "tipo": "barras",
+      "titulo": "Servicios y Licencias quedan por debajo; Soporte, por encima",
+      "subtitulo": "Ingreso real menos presupuesto, por línea",
+      "query": "01_lineas",
+      "categoria": "line",
+      "valor": "variance",
+      "format": "usd"
+    },
+    {
+      "tipo": "lineas",
+      "titulo": "La diferencia se repite todos los meses",
+      "subtitulo": "Variación de ingreso sobre presupuesto",
+      "query": "03_mes",
+      "x": "month",
+      "y": "variance_share",
+      "format": "pct"
+    },
+    {
+      "tipo": "tabla",
+      "titulo": "Detalle por línea",
+      "subtitulo": "Enero a septiembre",
+      "query": "01_lineas",
+      "columnas": [
+        {
+          "column": "line",
+          "texto": "Línea"
+        },
+        {
+          "column": "revenue_plan",
+          "texto": "Presupuesto",
+          "format": "usd"
+        },
+        {
+          "column": "revenue_real",
+          "texto": "Real",
+          "format": "usd"
+        },
+        {
+          "column": "variance",
+          "texto": "Variación",
+          "format": "usd"
+        },
+        {
+          "column": "variance_share",
+          "texto": "Variación relativa",
+          "format": "pct"
+        },
+        {
+          "column": "margin_real",
+          "texto": "Margen real",
+          "format": "pct"
+        }
+      ]
+    }
+  ]
+}

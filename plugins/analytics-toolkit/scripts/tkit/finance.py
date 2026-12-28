@@ -51,6 +51,23 @@ def business_case(spec):
                                                     "recuperacion_meses", "beneficio_minimo"], "rows": rows}
 
 
+def sensitivity(spec):
+    """VAN en el escenario base al mover cada monto, uno a la vez. Ordena por lo que más cambia la decisión."""
+    swing, rows = spec["sensibilidad"], []
+    if not isinstance(swing, (int, float)) or not 0 < swing < 1:
+        raise GateError("caso_negocio.json: 'sensibilidad' es una parte entre 0 y 1, por ejemplo 0.2")
+    position = {name: i for i, name in enumerate(business_case(spec)["columns"])}
+    for number, option in enumerate(spec["opciones"]):
+        for key in ("inversion", "costo_mensual", "beneficio_mensual"):
+            results = []
+            for factor in (1 - swing, 1 + swing):
+                changed = [dict(o, **{key: dict(o[key], valor=o[key]["valor"] * factor)}) if i == number else o for i, o in enumerate(spec["opciones"])]
+                table = business_case(dict(spec, opciones=changed))["rows"]
+                results.append(next(r for r in table if r[0] == option["id"] + "_base")[position["van"]])
+            rows.append(["{}_{}".format(option["id"], key), option["nombre"], key, min(results), max(results), max(results) - min(results), int(min(results) < 0 < max(results))])
+    return {"consulta": "sensibilidad", "columns": ["id", "opcion", "monto", "van_minimo", "van_maximo", "rango", "cambia_signo"], "rows": sorted(rows, key=lambda r: -r[5])}
+
+
 def decision_tree(node):
     """Valor esperado. Nodo: {nombre, valor} | {nombre, azar: [{probabilidad, nodo}]} | {nombre, opciones: [nodo]}."""
     if "azar" in node:

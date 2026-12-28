@@ -1,0 +1,25 @@
+{
+  "rutas": [
+    "data-analyst"
+  ],
+  "entrevista": {
+    "permisos": "Datos sintéticos, uso libre",
+    "sensibilidad": "Sin datos personales",
+    "decision": "Qué corregir para acercarse al presupuesto en el último trimestre",
+    "decide": "Dirección Financiera",
+    "pregunta": "¿Por qué el ingreso real de enero a septiembre de 2026 difiere del presupuesto?",
+    "audiencia": "Comité de Finanzas",
+    "formatos": [
+      "tablero",
+      "mensaje"
+    ],
+    "periodo": "2026-01 a 2026-09",
+    "poblacion": "Las cuatro líneas de negocio",
+    "fuentes": [
+      "budget.csv",
+      "actuals.csv"
+    ],
+    "criterio_exito": "Explicar toda la diferencia, sin residuo, y decir en qué línea actuar",
+    "fecha": "2026-10-10"
+  }
+}

@@ -5,7 +5,7 @@ import os
 from . import VERSION
 from .case import GateError, find, read_json, require, status, write_json, write_text
 from .data import cleaned, write_csv
-from .finance import business_case, tree_result
+from .finance import business_case, sensitivity, tree_result
 from .quality import evaluate
 from .routes import uses_data
 from .case import case_routes
@@ -22,7 +22,7 @@ def compute(case):
     if uses_data(case_routes(case)):
         clean, log = cleaned(case)
         results = query_results(case, clean)
-        results.update(analyze(read_json(os.path.join(case, "analisis.json"), {}), results))
+        results.update(analyze(read_json(os.path.join(case, "analisis.json"), {}), results, params))
         if find(case, "calidad.json"):
             results["calidad"] = evaluate(read_json(os.path.join(case, "calidad.json")), clean, results, params)
     if find(case, "caso_negocio.json"):
@@ -30,6 +30,8 @@ def compute(case):
         results["caso_negocio"] = business_case(spec)
         if spec.get("arbol_decision"):
             results["arbol_decision"] = tree_result(spec["arbol_decision"])
+        if spec.get("sensibilidad"):
+            results["sensibilidad"] = sensitivity(spec)
     return clean, log, results
 
 

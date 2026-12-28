@@ -149,4 +149,37 @@ def support_service(out_dir, seed=11):
     return {"tickets.csv": len(tickets), "teams.csv": len(rows)}
 
 
-GENERATORS = {"growth-funnel": growth_funnel, "orders-model": orders_model, "support-service": support_service}
+def support_staffing(out_dir, seed=23):
+    """Llamadas por hora de un año, con patrón semanal y horario y un crecimiento leve."""
+    rng, day, rows = random.Random(seed), datetime.date(2025, 10, 1), []
+    hours = dict(zip(range(8, 20), (4, 7, 11, 12, 10, 7, 7, 9, 11, 10, 7, 5)))
+    week = (1.15, 1.05, 1.0, 0.98, 0.95, 0.55, 0.35)
+    while day <= datetime.date(2026, 9, 30):
+        level = 620 * (1 + 0.12 * (day - datetime.date(2025, 10, 1)).days / 365) * week[day.weekday()] * rng.gauss(1, 0.06)
+        for hour, share in hours.items():
+            rows.append({"call_date": day.isoformat(), "hour": hour, "calls": max(0, int(round(rng.gauss(level * share / 100, (level * share / 100) ** 0.5)))),
+                         "handle_seconds": int(rng.gauss(310, 25))})
+        day += datetime.timedelta(days=1)
+    rows += [dict(r) for r in rng.sample(rows, 12)]
+    write_csv(os.path.join(out_dir, "calls.csv"), list(rows[0]), rows)
+    return {"calls.csv": len(rows)}
+
+
+def budget_variance(out_dir, seed=31):
+    """Presupuesto y real por mes y línea de negocio. El ingreso cae por precio y mezcla, no por volumen."""
+    rng, plan, actual = random.Random(seed), [], []
+    lines = {"Licencias": (420, 95, 0.90, 0.99), "Servicios": (180, 210, 0.86, 0.97), "Soporte": (260, 60, 1.22, 0.96), "Capacitación": (90, 130, 1.05, 1.0)}
+    for month in range(1, 10):
+        for name, (units, price, volume, discount) in lines.items():
+            base = int(units * (1 + 0.01 * month))
+            plan.append({"month": "2026-{:02d}".format(month), "line": name, "units": base, "revenue_usd": base * price, "cost_usd": int(base * price * 0.55)})
+            real = int(base * volume * rng.gauss(1, 0.03))
+            revenue = int(real * price * discount)
+            actual.append({"month": "2026-{:02d}".format(month), "line": name, "units": real, "revenue_usd": revenue, "cost_usd": int(real * price * 0.55 * rng.gauss(1.02, 0.01))})
+    for name, rows in (("budget", plan), ("actuals", actual)):
+        write_csv(os.path.join(out_dir, name + ".csv"), list(rows[0]), rows)
+    return {"budget.csv": len(plan), "actuals.csv": len(actual)}
+
+
+GENERATORS = {"growth-funnel": growth_funnel, "orders-model": orders_model, "support-service": support_service,
+              "support-staffing": support_staffing, "budget-variance": budget_variance}
