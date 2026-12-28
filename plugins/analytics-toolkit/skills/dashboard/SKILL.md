@@ -6,7 +6,8 @@ description: Genera un tablero HTML autocontenido desde resultados aprobados, co
 # dashboard
 
 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tk.py" render --case <caso>` escribe `entregables/tablero.html`.
-Exige G1, G2 y G3 vigentes; si falta una, no la saltes: pide la aprobación.
+Exige G1, G2 y G3 vigentes; si falta una, no la saltes: pide la aprobación. Los «no lo sé» de la entrevista aparecen
+como supuestos por confirmar.
 
 El texto sale de `hallazgos.json`:
 `titulo, canal_destacado, resumen, evidencia, hallazgos[{id,titulo,texto,evidencia,confianza,limitacion}],

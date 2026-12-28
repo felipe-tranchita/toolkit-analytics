@@ -1,0 +1,27 @@
+# Fuentes de los lineamientos
+
+Qué regla sale de qué fuente y qué tan sólida es. Las reglas se escriben con palabras propias; los libros y PDF van en
+`referencias/`, fuera de git.
+
+**Niveles:** *estudio* (medición publicada), *estándar* (norma o documentación oficial), *práctica profesional* (consenso
+de guías o libros), *convención propia* (decisión del toolkit, se ajusta con el uso).
+
+| Pieza | Lineamiento | Fuente | Nivel |
+|---|---|---|---|
+| `rules/01-human-in-the-loop` | La persona aprueba en cuatro compuertas | Diseño del toolkit | Convención propia |
+| `rules/02-definitions-first` | Métrica definida antes de calcular | HubSpot, *Introduction to Data Analytics*, p. 42 y 43 | Práctica profesional |
+| `rules/03-read-only` | Solo lectura y crudos intactos | Diseño del toolkit | Convención propia |
+| `rules/04-data-privacy` | Recoger solo lo necesario y limitar acceso | HubSpot, p. 45 | Práctica profesional |
+| `rules/05-traceability` | Documentar decisión, datos y responsables | HubSpot, p. 42 | Práctica profesional |
+| `rules/06-no-invention` | Correlación no es causa | HubSpot, p. 29 | Práctica profesional |
+| `skills/start` | Ruta según la entrega | Diseño del toolkit | Convención propia |
+| `skills/intake` | Aclarar audiencia, contexto, decisiones e información necesaria antes de diseñar | Dashboard Design Patterns, etapa 0; HubSpot, p. 42 | Práctica profesional |
+| `skills/setup` | Instalación y carpeta de trabajo | Documentación de Claude Code | Estándar |
+| `skills/data-quality` | Medir y declarar faltantes antes de excluir | Diseño del toolkit; se aparta de HubSpot, p. 5 y 12 | Convención propia |
+| `skills/sql-python` | Columnas necesarias, no `SELECT *` | IBM i 7.1, *Performance and Query Optimization*, p. 52 y 240 | Estándar |
+| `skills/metrics` | Ficha con definición, submétricas y fórmula | KPI Institute, *The KPI Dictionary*, vol. 1, p. 8 y 9 | Práctica profesional |
+| `skills/statistics` | Tamaño del efecto e intervalo, no solo el valor p | Por asignar en la fase B | Práctica profesional |
+| `skills/dashboard` | Mostrar fuente y tratamiento de los datos | Dashboard Design Patterns, lineamientos | Práctica profesional |
+| `skills/marketing` | Trampas de CAC, LTV y cohortes | Por asignar en la fase B | Práctica profesional |
+
+Enlaces y alcance de lectura de cada fuente: sección 10 de la [SPEC](SPEC.md).

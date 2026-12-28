@@ -4,6 +4,7 @@ import html
 import os
 
 from .case import ORDER, fingerprint, read_json, require, status, write_text
+from .intake import check as intake_check
 from .review import fmt, resolve
 from .sql import load_result
 
@@ -179,9 +180,11 @@ def render(case):
                        heat(c["retention_m3"])] for c in cohorts]) + "</div>")
 
     out.append("<h2>Supuestos y limitaciones</h2><div class='grid wide'>")
-    for heading, key in (("Supuestos", "supuestos"), ("Limitaciones", "limitaciones")):
+    pending = ["Por confirmar. " + a for a in intake_check(case)[1]]
+    for heading, items in (("Supuestos", findings.get("supuestos", []) + pending),
+                           ("Limitaciones", findings.get("limitaciones", []))):
         out.append('<div class="card"><h3>{}</h3><ul>{}</ul></div>'.format(
-            heading, "".join("<li>{}</li>".format(esc(t)) for t in findings.get(key, []))))
+            heading, "".join("<li>{}</li>".format(esc(t)) for t in items)))
     out.append("</div><h2>Definiciones aprobadas</h2><div class='card'>")
     out.append(table(["Métrica", "Definición", "Fórmula", "Dueño"],
                      [[m["nombre"], m["definicion"], m["formula"], m["dueno"]] for m in metrics["metricas"]], "text") + "</div>")

@@ -5,8 +5,9 @@ import os
 import re
 import sqlite3
 
-from .case import GateError, fingerprint, read_json, require, write_json
+from .case import GateError, case_routes, fingerprint, read_json, require, write_json
 from .data import read_csv
+from .routes import patterns
 
 ALLOWED = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION,
            getattr(sqlite3, "SQLITE_RECURSIVE", 33)}
@@ -38,7 +39,7 @@ def load_database(case):
         connection.execute("CREATE TABLE {} ({})".format(table, ", ".join(columns)))
         connection.executemany("INSERT INTO {} VALUES ({})".format(table, ",".join("?" * len(columns))),
                                [[_value(r[c]) for c in columns] for r in rows])
-    params = read_json(os.path.join(case, "metricas.json")).get("parametros", {})
+    params = read_json(os.path.join(case, "metricas.json"), {}).get("parametros", {})
     connection.execute("CREATE TABLE params (name, value)")
     connection.executemany("INSERT INTO params VALUES (?, ?)", list(params.items()))
     connection.commit()
@@ -57,6 +58,8 @@ def run_select(connection, sql):
 
 def run_queries(case):
     require(case, "G1", "G2")
+    if "consultas/*.sql" not in patterns(case_routes(case), "G2"):
+        raise GateError("Esta ruta no aprueba consultas en G2: agrega 'data-analyst' o 'data-engineer' a las rutas del caso.")
     connection = load_database(case)
     paths = sorted(glob.glob(os.path.join(case, "consultas", "*.sql")))
     if not paths:

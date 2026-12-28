@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(PLUGIN, "scripts"))
 sys.path.insert(0, os.path.join(PLUGIN, "hooks"))
 
 import tk  # noqa: E402
-from tkit import case as cases, data, render, review, sql, stats  # noqa: E402
+from tkit import case as cases, data, intake, package, render, review, routes, sql, stats  # noqa: E402
 import guard  # noqa: E402
 import load_rules  # noqa: E402
 
@@ -235,7 +235,7 @@ class ManifestTests(unittest.TestCase):
         manifest = cases.read_json(os.path.join(ROOT, entry["source"], ".claude-plugin", "plugin.json"))
         self.assertEqual(entry["name"], manifest["name"])
         cases.read_json(os.path.join(PLUGIN, "hooks", "hooks.json"))
-        for skill in ("start", "setup", "data-quality", "sql-python", "metrics", "statistics", "dashboard", "marketing"):
+        for skill in ("start", "intake", "setup", "data-quality", "sql-python", "metrics", "statistics", "dashboard", "marketing"):
             with open(os.path.join(PLUGIN, "skills", skill, "SKILL.md"), encoding="utf-8") as handle:
                 self.assertIn("name: " + skill + "\n", handle.read())
         for agent in ("data-engineer", "analyst", "storyteller", "reviewer"):
@@ -248,6 +248,191 @@ class ManifestTests(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(folder, ".analytics-toolkit")))
             with open(os.path.join(folder, "casos", "_ejemplo", "entregables", "tablero.html"), encoding="utf-8") as h:
                 self.assertIn("aprobaciones simuladas", h.read())
+
+
+def answer(path, **changes):
+    values = {key: "dato" for key, _ in intake.FIELDS}
+    values.update(changes)
+    edit_json(os.path.join(path, "caso.json"), lambda c: c.update(entrevista=values))
+
+
+def fill(path, *names):
+    for name in names:
+        file = os.path.join(path, name)
+        with open(file, encoding="utf-8") as handle:
+            text = handle.read()
+        cases.write_text(file, text.replace("[COMPLETAR", "listo ["))
+
+
+class IntakeTests(unittest.TestCase):
+    def setUp(self):
+        self.work = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.work)
+        self.case = os.path.join(self.work, "casos", "x")
+
+    def test_g1_is_blocked_by_an_empty_field(self):
+        tk.init_case(self.case, "growth-funnel")
+        for empty in ("", "  ", "Pendiente", "N/A", None, []):
+            edit_json(os.path.join(self.case, "caso.json"), lambda c: c["entrevista"].update(permisos=empty))
+            with self.assertRaisesRegex(cases.GateError, "Permisos"):
+                cases.decide(self.case, "G1", "Ana")
+        edit_json(os.path.join(self.case, "caso.json"), lambda c: c["entrevista"].update(permisos="No lo sé"))
+        cases.decide(self.case, "G1", "Ana")
+
+    def test_unknown_answers_become_visible_assumptions(self):
+        tk.init_case(self.case, route=["business-analyst"])
+        self.assertEqual(quiet(tk.main, ["intake", "--case", self.case]), 1)
+        self.assertFalse(os.path.exists(os.path.join(self.case, "brief.md")))
+        answer(self.case, fecha="No lo sé: fin de mes")
+        self.assertEqual(quiet(tk.main, ["intake", "--case", self.case]), 0)
+        with open(os.path.join(self.case, "brief.md"), encoding="utf-8") as handle:
+            self.assertIn("- Fecha de entrega: No lo sé: fin de mes", handle.read())
+
+    def test_unknown_route_is_rejected(self):
+        tk.init_case(self.case)
+        edit_json(os.path.join(self.case, "caso.json"), lambda c: c.update(rutas=["otra"]))
+        with self.assertRaises(cases.GateError):
+            cases.status(self.case)
+
+
+class RouteTests(unittest.TestCase):
+    def setUp(self):
+        self.work = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.work)
+        tk.mark_workspace(self.work)
+        self.case = os.path.join(self.work, "casos", "x")
+
+    def start(self, *route):
+        tk.init_case(self.case, route=list(route))
+        answer(self.case)
+        intake.write_brief(self.case)
+
+    def orders(self):
+        """Datos que no son un embudo."""
+        data.write_csv(os.path.join(self.case, "datos", "raw", "pedidos.csv"), ["pedido", "valor"],
+                       [{"pedido": i, "valor": 10} for i in range(20)])
+        cases.write_json(os.path.join(self.case, "limpieza.json"), {"tables": {}})
+        cases.write_text(os.path.join(self.case, "consultas", "01_total.sql"), "SELECT SUM(valor) AS total FROM pedidos")
+
+    def test_business_analyst_route_end_to_end(self):
+        self.start("business-analyst")
+        cases.decide(self.case, "G1", "Ana")
+        with self.assertRaisesRegex(cases.GateError, "sin completar"):
+            cases.decide(self.case, "G2", "Ana")
+        fill(self.case, "arbol.md")
+        cases.decide(self.case, "G2", "Ana")
+        with self.assertRaisesRegex(cases.GateError, "no aprueba consultas"):
+            sql.run_queries(self.case)
+        self.assertEqual(review.review(self.case)["veredicto"], "rechazado")
+        fill(self.case, "recomendacion.md")
+        with self.assertRaises(cases.GateError):
+            cases.decide(self.case, "G3", "Ana")
+        self.assertEqual(review.review(self.case)["veredicto"], "aprobado")
+        cases.decide(self.case, "G3", "Ana")
+        target = package.package(self.case, "Proyecto Ñandú", "Entrega 1")
+        self.assertIn(os.path.join("entregas", "proyecto-nandu"), target)
+        self.assertEqual(sorted(os.listdir(target)), ["arbol.md", "ficha.md", "recomendacion.md"])
+
+    def test_data_engineer_route_with_other_data(self):
+        self.start("data-engineer")
+        self.orders()
+        fill(self.case, "modelo.md")
+        cases.decide(self.case, "G1", "Ana")
+        cases.decide(self.case, "G2", "Ana")
+        data.clean(self.case)
+        self.assertEqual(sql.run_queries(self.case)[0][2], [[200]])
+        fill(self.case, "pruebas.md")
+        self.assertEqual(review.review(self.case)["veredicto"], "aprobado")
+        cases.decide(self.case, "G3", "Ana")
+        cases.write_text(os.path.join(self.case, "consultas", "01_total.sql"), "SELECT 1 AS total")
+        self.assertEqual(cases.status(self.case)["G2"]["state"], "vencida")
+
+    def test_combined_routes_need_every_file(self):
+        self.start("business-analyst", "bi")
+        self.orders()
+        metric = dict.fromkeys(("id", "nombre", "definicion", "formula", "grano", "unidad", "dueno"), "x")
+        cases.write_json(os.path.join(self.case, "metricas.json"), {"metricas": [dict(metric, columns=["total"])]})
+        cases.decide(self.case, "G1", "Ana")
+        fill(self.case, "modelo_semantico.md", "boceto.md")
+        with self.assertRaisesRegex(cases.GateError, "arbol.md"):
+            cases.decide(self.case, "G2", "Ana")
+        fill(self.case, "arbol.md", "recomendacion.md")
+        cases.decide(self.case, "G2", "Ana")
+        data.clean(self.case)
+        sql.run_queries(self.case)
+        cases.write_json(os.path.join(self.case, "hallazgos.json"), {
+            "hallazgos": [{"id": "h", "titulo": "Total", "texto": "Suma {t}", "confianza": "alta", "limitacion": "Muestra",
+                           "evidencia": {"t": {"query": "01_total", "column": "total", "format": "int"}}}],
+            "limitaciones": ["Sin historia"]})
+        report = review.review(self.case)
+        self.assertEqual(report["veredicto"], "aprobado", report)
+        self.assertTrue([w for w in report["advertencias"] if "Sin conciliación" in w])
+        cases.decide(self.case, "G3", "Ana")
+
+    def test_every_template_starts_incomplete(self):
+        for name in {d for r in routes.ROUTES for d in routes.documents([r])}:
+            with open(os.path.join(PLUGIN, "templates", name), encoding="utf-8") as handle:
+                self.assertIn(cases.INCOMPLETE[:-1], handle.read(), name)
+
+
+class PackageTests(Solved):
+    def test_package_versions_and_requires_approval(self):
+        tk.mark_workspace(self.work)
+        first = package.package(self.case, "Growth", "Tablero Q3")
+        second = package.package(self.case, "Growth", "Tablero Q3")
+        self.assertEqual(second, first + "_v2")
+        with open(os.path.join(first, "ficha.md"), encoding="utf-8") as handle:
+            text = handle.read()
+        for expected in ("tablero.html", "leads.csv", "Uso interno", "Fecha de entrega: No lo sé"):
+            self.assertIn(expected, text)
+        edit_json(self.path("hallazgos.json"), lambda f: f.update(titulo="Otro"))
+        with self.assertRaises(cases.GateError):
+            package.package(self.case, "Growth", "Tablero Q3")
+
+    def test_review_must_match_what_is_approved(self):
+        edit_json(self.path("hallazgos.json"), lambda f: f.update(titulo="Otro"))
+        with self.assertRaisesRegex(cases.GateError, "versión actual"):
+            cases.decide(self.case, "G3", "Ana")
+        review.review(self.case)
+        cases.decide(self.case, "G3", "Ana")
+
+    def test_g4_covers_any_format(self):
+        cases.decide(self.case, "G4", "Ana")
+        cases.write_text(self.path("entregables", "sub", "one_pager.svg"), "<svg/>")
+        self.assertEqual(cases.status(self.case)["G4"]["state"], "vencida")
+
+    def test_protect_keeps_the_existing_gitignore(self):
+        path = os.path.join(self.work, ".gitignore")
+        cases.write_text(path, "/casos/\n*.log")
+        self.assertEqual(package.protect(self.work), ["entregas/", "referencias/"])
+        self.assertEqual(package.protect(self.work), [])
+        with open(path, encoding="utf-8") as handle:
+            self.assertTrue(handle.read().startswith("/casos/\n*.log\n#"))
+
+
+class GuidelineTests(unittest.TestCase):
+    def test_every_rule_and_skill_declares_its_source(self):
+        with open(os.path.join(ROOT, "docs", "fuentes.md"), encoding="utf-8") as handle:
+            text = handle.read()
+        names = ["rules/" + n[:-3] for n in os.listdir(os.path.join(PLUGIN, "rules")) if n.endswith(".md")]
+        names += ["skills/" + n for n in os.listdir(os.path.join(PLUGIN, "skills")) if not n.startswith(".")]
+        for name in names:
+            self.assertIn("`" + name + "`", text)
+
+    def test_size_and_model(self):
+        for name in os.listdir(os.path.join(PLUGIN, "skills")):
+            path = os.path.join(PLUGIN, "skills", name, "SKILL.md")
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as handle:
+                    self.assertLessEqual(len(handle.readlines()), 150, name)
+        for name in os.listdir(os.path.join(PLUGIN, "agents")):
+            with open(os.path.join(PLUGIN, "agents", name), encoding="utf-8") as handle:
+                self.assertRegex(handle.read(), r"\nmodel: \w+\n", name)
+
+    def test_routing_cases_are_balanced(self):
+        items = cases.read_json(os.path.join(ROOT, "tests", "routing_cases.json"))
+        for route in routes.ROUTES:
+            self.assertEqual(sum(1 for i in items if i["ruta"] == route), 10)
 
 
 if __name__ == "__main__":

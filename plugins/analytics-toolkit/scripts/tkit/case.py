@@ -5,13 +5,10 @@ import hashlib
 import json
 import os
 
-GATES = {
-    "G1": ("Pregunta, alcance y definiciones", ["brief.md", "metricas.json"]),
-    "G2": ("Fuentes, limpieza y consultas", ["datos/raw/*.csv", "limpieza.json", "consultas/*.sql", "analisis.json"]),
-    "G3": ("Hallazgos, supuestos y limitaciones", ["hallazgos.json", "resultados/*.json", "revision.json"]),
-    "G4": ("Envío o publicación externa", ["entregables/*.html"]),
-}
-ORDER = ["G1", "G2", "G3", "G4"]
+from .routes import DEFAULT, LABELS, ORDER, ROUTES, patterns
+
+CASE_FILE = "caso.json"
+INCOMPLETE = "[COMPLETAR]"
 NOT_A_PERSON = {"claude", "ia", "ai", "asistente", "assistant", "agente", "agent"}
 MARKER = ".analytics-toolkit"
 
@@ -42,11 +39,30 @@ def write_json(path, data):
     write_text(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
+def case_routes(case):
+    routes = read_json(os.path.join(case, CASE_FILE), {}).get("rutas") or DEFAULT
+    unknown = [r for r in routes if r not in ROUTES] if isinstance(routes, list) else [routes]
+    if unknown:
+        raise GateError("Ruta desconocida en caso.json: {}. Usa: {}".format(unknown, ", ".join(ROUTES)))
+    return routes
+
+
+def unfinished(case, files):
+    """Archivos de texto que aún tienen partes de la plantilla sin completar."""
+    result = []
+    for name in files:
+        if name.endswith((".md", ".json")):
+            with open(os.path.join(case, name), encoding="utf-8") as handle:
+                if INCOMPLETE in handle.read():
+                    result.append(name)
+    return result
+
+
 def fingerprint(case, patterns):
     """Huella de los archivos que se aprueban. Falla si falta un grupo obligatorio."""
     digest, files = hashlib.sha256(), []
     for pattern in patterns:
-        matches = sorted(glob.glob(os.path.join(case, pattern)))
+        matches = sorted(p for p in glob.glob(os.path.join(case, pattern), recursive=True) if os.path.isfile(p))
         if not matches:
             raise GateError("No hay nada que aprobar: falta " + pattern)
         for path in matches:
@@ -64,10 +80,10 @@ def load_gates(case):
 
 def status(case):
     """{gate: {state: aprobada|pendiente|vencida|rechazada, ...}}"""
-    gates, result = load_gates(case), {}
+    gates, result, routes = load_gates(case), {}, case_routes(case)
     previous_ok = True
     for gate in ORDER:
-        label, patterns = GATES[gate]
+        label = LABELS[gate]
         record = gates.get(gate)
         entry = {"label": label, "state": "pendiente"}
         if record:
@@ -76,7 +92,7 @@ def status(case):
                 entry["state"] = "rechazada"
             else:
                 try:
-                    current = fingerprint(case, patterns)[0]
+                    current = fingerprint(case, patterns(routes, gate))[0]
                 except GateError:
                     current = None
                 fresh = current == record.get("hash") and previous_ok
@@ -106,7 +122,7 @@ def _log(case, text):
 
 def decide(case, gate, person, note="", approve=True, simulated=False):
     gate = gate.upper()
-    if gate not in GATES:
+    if gate not in LABELS:
         raise GateError("Compuerta desconocida: " + gate)
     person = (person or "").strip()
     if not person or person.lower() in NOT_A_PERSON:
@@ -114,13 +130,24 @@ def decide(case, gate, person, note="", approve=True, simulated=False):
     previous = ORDER[:ORDER.index(gate)]
     if approve and previous:
         require(case, *previous)
+    label, wanted = LABELS[gate], patterns(case_routes(case), gate)
+    if approve and gate == "G1":
+        from .intake import check
+        missing = check(case)[0]
+        if missing:
+            raise GateError("Entrevista incompleta. Falta: " + "; ".join(missing))
     if approve and gate == "G3":
         review = read_json(os.path.join(case, "revision.json"))
+        reviewed = fingerprint(case, [p for p in wanted if p != "revision.json"])[0]
+        if review.get("huella") != reviewed:
+            raise GateError("La revisión no corresponde a la versión actual: ejecuta 'review' otra vez.")
         if review.get("veredicto") != "aprobado":
             raise GateError("La revisión automática no pasó: corrige antes de G3 (ver revision.md).")
-    label, patterns = GATES[gate]
     if approve:
-        digest, files = fingerprint(case, patterns)
+        digest, files = fingerprint(case, wanted)
+        pending = unfinished(case, files)
+        if pending:
+            raise GateError("Quedan partes sin completar en: " + ", ".join(pending))
     else:
         digest, files = "-", []
     stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")

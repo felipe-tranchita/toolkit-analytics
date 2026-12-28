@@ -1,7 +1,7 @@
 {
   "name": "analytics-toolkit",
-  "version": "0.1.0",
-  "description": "Del brief al tablero con compuertas humanas: datos, SQL, métricas, estadística y marketing analytics",
+  "version": "0.2.0",
+  "description": "Análisis de datos, ingeniería de datos, business analysis y BI con entrevista previa y compuertas humanas",
   "author": { "name": "toolkit-analytics" },
   "keywords": ["analytics", "growth", "marketing", "dashboard", "governance"]
 }

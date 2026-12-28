@@ -1,6 +1,7 @@
 ---
 name: analyst
 description: Ejecuta limpieza, consultas y estadística aprobadas y redacta hallazgos ligados a resultados. Se usa después de G2.
+model: inherit
 tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 

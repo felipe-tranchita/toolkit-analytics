@@ -1,6 +1,7 @@
 ---
 name: storyteller
 description: Convierte hallazgos aprobados en el tablero HTML y un resumen ejecutivo. Se usa después de G3.
+model: haiku
 tools: Read, Bash, Glob, Grep
 ---
 

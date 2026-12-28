@@ -26,6 +26,19 @@ Fuentes: code.claude.com/docs (plugins/manifest-reference, plugins/components, p
 | D13 | Los hallazgos no llevan cifras escritas: usan marcadores que se resuelven contra los resultados. | Evita cifras inventadas o desactualizadas. |
 | D14 | Gráficas en SVG generado por Python, sin librerías ni red. | Tablero autocontenido. |
 
+## 2026-12-28. SPEC 1.2, fase A
+
+| # | Decisión | Por qué |
+|---|---|---|
+| D15 | Cuatro roles como rutas de un mismo plugin, no un plugin por rol. | Los roles comparten tareas y un caso puede cruzarlos. |
+| D16 | `caso.json` guarda rutas y entrevista; cada compuerta aprueba la unión de archivos de sus rutas. | Encadenar roles sin duplicar compuertas. |
+| D17 | G1 se bloquea si falta un campo; «no lo sé» es válido y aparece como supuesto en brief, tablero y ficha. | Datos completos sin frenar a quien no tiene todas las respuestas. |
+| D18 | Una plantilla con `[COMPLETAR]` no se puede aprobar. | Evita aprobar documentos vacíos. |
+| D19 | La revisión guarda la huella de lo revisado y G3 la exige. | Antes se podía cambiar un hallazgo después de la revisión y aprobar G3 sin repetirla. |
+| D20 | La conciliación automática se limita al embudo y avisa en los demás casos. | Con otros datos la revisión fallaba al buscar `leads.csv`. |
+| D21 | `data-engineer` usa `sonnet`, `storyteller` usa `haiku`; `analyst` y `reviewer` heredan el modelo de la sesión. | Ahorro en tareas mecánicas, sin bajar el razonamiento donde se decide. |
+| D22 | Repositorio privado en GitHub; el correo de los commits es el privado de GitHub. | Privado hasta revisar, y sin exponer datos personales. |
+
 ## Abiertas
 
-Nombre de usuario y visibilidad en GitHub, idioma de la documentación pública y licencia (SPEC §11).
+Paso a público, idioma de la documentación pública y licencia (SPEC 1.2, sección 15).
