@@ -1,0 +1,29 @@
+{
+  "pruebas": [
+    {
+      "id": "hora_unica",
+      "tipo": "unico",
+      "tabla": "calls",
+      "columnas": [
+        "call_date",
+        "hour"
+      ]
+    },
+    {
+      "id": "llamadas_validas",
+      "tipo": "rango",
+      "tabla": "calls",
+      "columna": "calls",
+      "minimo": 0
+    },
+    {
+      "id": "total_diario",
+      "tipo": "recalculo",
+      "tabla": "01_diario",
+      "columna": "calls",
+      "origen": "calls",
+      "operacion": "sumar",
+      "campo": "calls"
+    }
+  ]
+}

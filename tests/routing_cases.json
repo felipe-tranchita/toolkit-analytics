@@ -1,0 +1,202 @@
+[
+ {
+  "pedido": "¿Qué productos concentran la mayor parte de las devoluciones?",
+  "ruta": "data-analyst",
+  "id": 1
+ },
+ {
+  "pedido": "Necesito la especificación de un reporte recurrente de inventario en Tableau",
+  "ruta": "bi",
+  "id": 2
+ },
+ {
+  "pedido": "¿Cómo modelo la historia de cambios de dirección de un cliente?",
+  "ruta": "data-engineer",
+  "id": 3
+ },
+ {
+  "pedido": "Necesito especificar la carga incremental de eventos sin duplicar registros",
+  "ruta": "data-engineer",
+  "id": 4
+ },
+ {
+  "pedido": "Valida que la tabla de facturas cuadre con el sistema origen",
+  "ruta": "data-engineer",
+  "id": 5
+ },
+ {
+  "pedido": "Diseña las tablas para unir pedidos, clientes y pagos de tres sistemas",
+  "ruta": "data-engineer",
+  "id": 6
+ },
+ {
+  "pedido": "Quiero un tablero semanal de ventas para la gerencia",
+  "ruta": "bi",
+  "id": 7
+ },
+ {
+  "pedido": "Levanta los requisitos para un nuevo sistema de turnos",
+  "ruta": "business-analyst",
+  "id": 8
+ },
+ {
+  "pedido": "Revisa estas encuestas de satisfacción y dime qué explica las notas bajas",
+  "ruta": "data-analyst",
+  "id": 9
+ },
+ {
+  "pedido": "Mis tablas tienen llaves duplicadas, necesito pruebas que lo detecten",
+  "ruta": "data-engineer",
+  "id": 10
+ },
+ {
+  "pedido": "Quiero que cada gerente consulte sus metas y avance con filtros por región",
+  "ruta": "bi",
+  "id": 11
+ },
+ {
+  "pedido": "¿Por qué bajó la conversión de registro a pago en agosto?",
+  "ruta": "data-analyst",
+  "id": 12
+ },
+ {
+  "pedido": "Necesito un árbol de problema sobre la baja adopción interna de la herramienta",
+  "ruta": "business-analyst",
+  "id": 13
+ },
+ {
+  "pedido": "Define el grano y las dimensiones para un almacén de llamadas",
+  "ruta": "data-engineer",
+  "id": 14
+ },
+ {
+  "pedido": "Crea un diccionario de KPI con umbrales y responsables para seguimiento mensual",
+  "ruta": "bi",
+  "id": 15
+ },
+ {
+  "pedido": "Convierte esta tabla plana gigante en un modelo estrella",
+  "ruta": "data-engineer",
+  "id": 16
+ },
+ {
+  "pedido": "Ayúdame a armar el caso de negocio para automatizar la facturación",
+  "ruta": "business-analyst",
+  "id": 17
+ },
+ {
+  "pedido": "Define los KPI de servicio al cliente que revisaremos cada mes",
+  "ruta": "bi",
+  "id": 18
+ },
+ {
+  "pedido": "Escribe historias de usuario y criterios de aceptación para el portal de proveedores",
+  "ruta": "business-analyst",
+  "id": 19
+ },
+ {
+  "pedido": "¿Compramos una herramienta de CRM o la construimos? Compara las opciones",
+  "ruta": "business-analyst",
+  "id": 20
+ },
+ {
+  "pedido": "Propón controles de frescura y nulos para la tabla de inventario",
+  "ruta": "data-engineer",
+  "id": 21
+ },
+ {
+  "pedido": "Marketing y finanzas calculan distinto el CAC, necesitamos una definición oficial para todos los reportes",
+  "ruta": "bi",
+  "id": 22
+ },
+ {
+  "pedido": "¿Los clientes que usan la app compran más que los que no?",
+  "ruta": "data-analyst",
+  "id": 23
+ },
+ {
+  "pedido": "Prioriza estas quince iniciativas por impacto y esfuerzo",
+  "ruta": "business-analyst",
+  "id": 24
+ },
+ {
+  "pedido": "Unifica en un solo tablero los ocho reportes que enviamos cada lunes",
+  "ruta": "bi",
+  "id": 25
+ },
+ {
+  "pedido": "Documenta el pipeline que carga las ventas diarias y cómo reprocesarlo",
+  "ruta": "data-engineer",
+  "id": 26
+ },
+ {
+  "pedido": "Tengo un CSV de campañas, dime cuál rindió mejor y si la diferencia es real",
+  "ruta": "data-analyst",
+  "id": 27
+ },
+ {
+  "pedido": "Compara el ticket promedio de clientes nuevos y recurrentes del último semestre",
+  "ruta": "data-analyst",
+  "id": 28
+ },
+ {
+  "pedido": "Arma el modelo semántico para nuestros reportes de Power BI",
+  "ruta": "bi",
+  "id": 29
+ },
+ {
+  "pedido": "Tengo cinco CSV con formatos distintos y quiero un modelo único y limpio",
+  "ruta": "data-engineer",
+  "id": 30
+ },
+ {
+  "pedido": "Identifica a los interesados y sus necesidades para el proyecto de migración",
+  "ruta": "business-analyst",
+  "id": 31
+ },
+ {
+  "pedido": "¿Qué indicadores debería tener el tablero del comité directivo cada trimestre?",
+  "ruta": "bi",
+  "id": 32
+ },
+ {
+  "pedido": "Quiero mapear el proceso de incorporación de clientes y sus cuellos de botella",
+  "ruta": "business-analyst",
+  "id": 33
+ },
+ {
+  "pedido": "Quiero entender qué cambió en las ventas de la región norte entre mayo y junio",
+  "ruta": "data-analyst",
+  "id": 34
+ },
+ {
+  "pedido": "Diseña el tablero de operación que el supervisor mirará cada mañana",
+  "ruta": "bi",
+  "id": 35
+ },
+ {
+  "pedido": "Analiza el churn por cohorte y dime qué segmento preocupa",
+  "ruta": "data-analyst",
+  "id": 36
+ },
+ {
+  "pedido": "Hicimos una prueba A/B del botón de compra, ¿funcionó?",
+  "ruta": "data-analyst",
+  "id": 37
+ },
+ {
+  "pedido": "Los equipos se quejan de retrabajo, encuentra la causa raíz con los 5 porqués",
+  "ruta": "business-analyst",
+  "id": 38
+ },
+ {
+  "pedido": "Necesito saber si el descuento de noviembre atrajo clientes que se quedaron",
+  "ruta": "data-analyst",
+  "id": 39
+ },
+ {
+  "pedido": "El proceso de reembolsos es un caos y no sabemos por dónde empezar",
+  "ruta": "business-analyst",
+  "id": 40
+ }
+]

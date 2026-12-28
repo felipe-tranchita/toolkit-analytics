@@ -1,0 +1,48 @@
+{
+  "pruebas": [
+    {
+      "id": "presupuesto_unico",
+      "tipo": "unico",
+      "tabla": "budget",
+      "columnas": [
+        "month",
+        "line"
+      ]
+    },
+    {
+      "id": "real_unico",
+      "tipo": "unico",
+      "tabla": "actuals",
+      "columnas": [
+        "month",
+        "line"
+      ]
+    },
+    {
+      "id": "linea_con_presupuesto",
+      "tipo": "referencia",
+      "tabla": "actuals",
+      "columna": "line",
+      "a_tabla": "budget",
+      "a_columna": "line"
+    },
+    {
+      "id": "ingreso_real_cuadra",
+      "tipo": "recalculo",
+      "tabla": "02_total",
+      "columna": "revenue_real",
+      "origen": "actuals",
+      "operacion": "sumar",
+      "campo": "revenue_usd"
+    },
+    {
+      "id": "presupuesto_cuadra",
+      "tipo": "recalculo",
+      "tabla": "01_lineas",
+      "columna": "revenue_plan",
+      "origen": "budget",
+      "operacion": "sumar",
+      "campo": "revenue_usd"
+    }
+  ]
+}

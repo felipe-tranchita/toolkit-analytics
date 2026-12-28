@@ -1,0 +1,10 @@
+{
+  "tables": {
+    "calls": {
+      "dedupe_on": [
+        "call_date",
+        "hour"
+      ]
+    }
+  }
+}

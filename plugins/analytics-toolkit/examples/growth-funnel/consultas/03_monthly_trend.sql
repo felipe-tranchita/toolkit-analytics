@@ -1,4 +1,7 @@
--- Activación mensual por canal (mes de creación del lead)
+-- Pregunta: ¿Qué canal cambió su activación y cuándo?
+-- Grano: una fila por mes y canal
+-- Nota: Activación mensual por canal (mes de creación del lead)
+
 SELECT substr(created_date, 1, 7) AS month, channel,
        COUNT(*) AS leads,
        COUNT(signup_date) AS signups,

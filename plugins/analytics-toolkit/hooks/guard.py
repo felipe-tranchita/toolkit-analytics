@@ -14,6 +14,7 @@ from load_rules import in_toolkit_workspace  # noqa: E402
 
 # Cubre también invocaciones con variable o ruta intermedia ($TK approve --gate G1).
 APPROVE = re.compile(r"tk\.py[\"']?\s+(approve|reject)\b|\b(approve|reject)\b[^;&|]*\s--gate\b")
+EXTRACT = re.compile(r"\bextract\b[^;&|]*\s--run\b")
 GATE_FILE = re.compile(r"gates\.json")
 SHELL_WRITE = re.compile(r">|\btee\b|\bsed\s+-i|\brm\b|\bmv\b|\bcp\b|python3?\s+-c|<<")
 DB_CLIENT = re.compile(r"\b(psql|mysql|sqlite3|bq|snowsql|databricks|redshift|athena|duckdb)\b")
@@ -40,6 +41,8 @@ def decide(tool, tool_input, cwd):
         command = str(tool_input.get("command", ""))
         if APPROVE.search(command):
             return "ask", "Compuerta humana: confirma solo si tú revisaste y apruebas (o rechazas) esta compuerta."
+        if EXTRACT.search(command):
+            return "ask", "Lectura de una base de datos: confirma la fuente, la consulta y el límite."
         if GATE_FILE.search(command) and SHELL_WRITE.search(command):
             return "ask", "El comando puede modificar gates.json, el registro de aprobaciones."
         if not in_toolkit_workspace(cwd):

@@ -1,0 +1,68 @@
+{
+  "pruebas": [
+    {
+      "id": "ticket_unico",
+      "tipo": "unico",
+      "tabla": "tickets",
+      "columnas": [
+        "ticket_id"
+      ]
+    },
+    {
+      "id": "ticket_con_equipo",
+      "tipo": "referencia",
+      "tabla": "tickets",
+      "columna": "team_id",
+      "a_tabla": "teams",
+      "a_columna": "team_id"
+    },
+    {
+      "id": "csat_valido",
+      "tipo": "rango",
+      "tabla": "tickets",
+      "columna": "csat",
+      "minimo": 1,
+      "maximo": 5
+    },
+    {
+      "id": "respuesta_valida",
+      "tipo": "rango",
+      "tabla": "tickets",
+      "columna": "first_response_min",
+      "minimo": 0
+    },
+    {
+      "id": "respuesta_registrada",
+      "tipo": "no_nulo",
+      "tabla": "tickets",
+      "columnas": [
+        "first_response_min"
+      ],
+      "gravedad": "aviso"
+    },
+    {
+      "id": "total_periodos",
+      "tipo": "recalculo",
+      "tabla": "01_periodos",
+      "columna": "tickets",
+      "origen": "tickets",
+      "operacion": "contar"
+    },
+    {
+      "id": "total_equipos",
+      "tipo": "recalculo",
+      "tabla": "03_equipo_periodo",
+      "columna": "tickets",
+      "origen": "tickets",
+      "operacion": "contar"
+    },
+    {
+      "id": "total_meses",
+      "tipo": "suma_igual",
+      "tabla": "02_mes_equipo",
+      "columna": "tickets",
+      "a_tabla": "01_periodos",
+      "a_columna": "tickets"
+    }
+  ]
+}

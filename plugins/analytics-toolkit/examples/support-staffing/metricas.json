@@ -1,0 +1,56 @@
+{
+  "dataset_note": "Datos sintéticos generados con semilla 23. No representan a ninguna empresa.",
+  "fuentes": [
+    "calls.csv: llamadas y duración media por fecha y hora"
+  ],
+  "parametros": {
+    "dias_a_pronosticar": 14,
+    "nivel_servicio": 0.8,
+    "espera_segundos": 20,
+    "reductores": 0.3,
+    "ocupacion_maxima": 0.85
+  },
+  "dimensiones": [
+    "call_date",
+    "hour",
+    "periodo"
+  ],
+  "metricas": [
+    {
+      "id": "llamadas",
+      "nombre": "Llamadas",
+      "definicion": "Llamadas recibidas en horario de atención",
+      "formula": "SUM(calls)",
+      "grano": "día u hora",
+      "unidad": "int",
+      "dueno": "Operaciones",
+      "columns": [
+        "calls"
+      ]
+    },
+    {
+      "id": "parte_hora",
+      "nombre": "Parte del día en la hora",
+      "definicion": "Llamadas de esa hora sobre las del día, últimas ocho semanas",
+      "formula": "calls hora / calls día",
+      "grano": "hora",
+      "unidad": "pct",
+      "dueno": "Operaciones",
+      "columns": [
+        "hour_share"
+      ]
+    },
+    {
+      "id": "tmo",
+      "nombre": "Duración media por llamada",
+      "definicion": "Segundos de atención por llamada, ponderados por volumen",
+      "formula": "SUM(calls * handle_seconds) / SUM(calls)",
+      "grano": "hora",
+      "unidad": "int",
+      "dueno": "Operaciones",
+      "columns": [
+        "handle_seconds"
+      ]
+    }
+  ]
+}

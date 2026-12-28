@@ -1,5 +1,17 @@
 {
   "analisis": [
-    {"id": "activacion_paid_social", "type": "proportions", "query": "05_paid_social_periods", "group_column": "period", "groups": ["ene-jun", "jul-sep"], "success": "activated", "total": "signups"}
+    {
+      "id": "activacion_paid_social",
+      "pregunta": "¿La activación de social pago cambió con la campaña de alcance amplio?",
+      "type": "proportions",
+      "query": "05_paid_social_periods",
+      "group_column": "period",
+      "groups": [
+        "ene-jun",
+        "jul-sep"
+      ],
+      "success": "activated",
+      "total": "signups"
+    }
   ]
 }

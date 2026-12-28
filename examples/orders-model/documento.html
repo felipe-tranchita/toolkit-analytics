@@ -1,0 +1,133 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Documento del caso</title><style>
+:root{--fondo:#f6f6f4;--superficie:#ffffff;--texto:#191919;--texto_suave:#5c5c5c;--linea:#e4e3df;--principal:#1b64be;--neutro:#8f8e88;--positivo:#0b7a19;--alerta:#8a5a00;--negativo:#b3261e;--letra:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 var(--letra)}
+main{max-width:1080px;margin:0 auto;padding:28px 22px 60px}h1{font-size:30px;line-height:1.2;margin:6px 0 10px}
+h2{font-size:20px;margin:36px 0 12px}h3{font-size:16px;line-height:1.35;margin:0 0 4px}p{margin:6px 0}
+.sub{color:var(--texto_suave);font-size:14px}.lead{font-size:18px;max-width:75ch}
+.tag{display:inline-block;border:1px solid var(--linea);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--texto_suave)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.wide{grid-template-columns:repeat(2,minmax(0,1fr))}.full,.pares>.card:last-child:nth-child(odd){grid-column:1/-1}
+@media screen and (max-width:760px){.wide{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--superficie);border:1px solid var(--linea);border-radius:10px;padding:16px 18px;min-width:0}
+.big{font-size:32px;font-weight:650;line-height:1.2}
+.bueno{color:var(--positivo)}.malo{color:var(--negativo)}
+.gate{border-top:4px solid var(--neutro)}.gate.aprobada{border-top-color:var(--positivo)}.gate.vencida,.gate.rechazada{border-top-color:var(--negativo)}
+.state{font-weight:650}.aprobada .state{color:var(--positivo)}.pendiente .state{color:var(--alerta)}.vencida .state,.rechazada .state{color:var(--negativo)}
+.watermark{background:#8a5a00;color:#fff;padding:8px 14px;border-radius:8px;font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--linea);text-align:right}th{color:var(--texto_suave);font-weight:600}
+th:first-child,td:first-child,.text th,.text td{text-align:left;vertical-align:top}.scroll{overflow-x:auto}
+svg{width:100%;height:auto;display:block}details{margin:8px 0}summary{cursor:pointer;color:var(--texto_suave);font-size:14px}
+pre{background:var(--fondo);border:1px solid var(--linea);border-radius:8px;padding:10px;overflow-x:auto;font-size:12px}
+@media print{body{background:#fff}main{padding:0}.card{break-inside:avoid}}
+</style></head><body><main><p class="watermark">EJEMPLO DE INSTALACIÓN: aprobaciones simuladas. No usar para decidir.</p><span class="tag">Datos sintéticos, uso libre</span> <span class="tag">Periodo: Pedidos de 2026-01-01 a 2026-09-30</span><h1>Modelo de datos</h1><p class='lead'>4 tablas y 3 relaciones. El diseño en SQL está en <code>modelo.sql</code>; el toolkit no lo despliega.</p><h2>Vista general</h2><div class='card'><svg style="display:block;margin:auto;max-width:528px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 406 286" role="img" font-family="system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif"><title>Modelo de datos</title><desc>Tablas de hechos y dimensiones con su grano</desc><rect x="8.0" y="36.0" width="184.0" height="234.0" rx="8" fill="#f6f6f4"></rect><rect x="214.0" y="36.0" width="184.0" height="234.0" rx="8" fill="#f6f6f4"></rect><polyline points="180.0,153.0 200.0,153.0 200.0,234.0 226.0,234.0" fill="none" stroke="#5c5c5c" stroke-width="1.5"/><polygon points="226.0,234.0 218.0,229.5 218.0,238.5" fill="#5c5c5c"/><polyline points="180.0,153.0 200.0,153.0 200.0,75.5 226.0,75.5" fill="none" stroke="#5c5c5c" stroke-width="1.5"/><polygon points="226.0,75.5 218.0,71.0 218.0,80.0" fill="#5c5c5c"/><polyline points="180.0,153.0 200.0,153.0 200.0,156.5 226.0,156.5" fill="none" stroke="#5c5c5c" stroke-width="1.5"/><polygon points="226.0,156.5 218.0,152.0 218.0,161.0" fill="#5c5c5c"/><text x="100.0" y="26.9" fill="#5c5c5c" font-size="14" text-anchor="middle" font-weight="600">Hechos</text><rect x="20.0" y="125.5" width="160.0" height="55.0" rx="6" fill="#1b64be" stroke="#1b64be" stroke-width="1.5"></rect><text x="100.0" y="149.2" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="600">hecho venta (línea</text><text x="100.0" y="166.7" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="600">de pedido)</text><text x="306.0" y="26.9" fill="#5c5c5c" font-size="14" text-anchor="middle" font-weight="600">Dimensiones</text><rect x="226.0" y="48.0" width="160.0" height="55.0" rx="6" fill="#ffffff" stroke="#8f8e88" stroke-width="1.5"></rect><text x="306.0" y="71.7" fill="#191919" font-size="14" text-anchor="middle" font-weight="400">dim cliente</text><text x="306.0" y="89.2" fill="#191919" font-size="14" text-anchor="middle" font-weight="400">(versión de cliente)</text><rect x="226.0" y="129.0" width="160.0" height="55.0" rx="6" fill="#ffffff" stroke="#8f8e88" stroke-width="1.5"></rect><text x="306.0" y="152.7" fill="#191919" font-size="14" text-anchor="middle" font-weight="400">dim producto</text><text x="306.0" y="170.2" fill="#191919" font-size="14" text-anchor="middle" font-weight="400">(producto)</text><rect x="226.0" y="210.0" width="160.0" height="48.0" rx="6" fill="#ffffff" stroke="#8f8e88" stroke-width="1.5"></rect><text x="306.0" y="238.9" fill="#191919" font-size="14" text-anchor="middle" font-weight="400">dim fecha (día)</text></svg></div><h2>hecho_venta</h2><p class='sub'>Hecho. Grano: línea de pedido. Llave: venta_id. Historia: no aplica. 2.268 filas construidas.</p><div class="scroll"><table class="text"><thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td>venta_id</td><td>texto</td><td>Pedido y número de línea</td></tr><tr><td>fecha</td><td>fecha</td><td>Día del pedido</td></tr><tr><td>cliente_version</td><td>texto</td><td>Versión del cliente vigente ese día</td></tr><tr><td>producto_id</td><td>texto</td><td>Producto, o &#x27;sin_ficha&#x27;</td></tr><tr><td>estado</td><td>texto</td><td>entregado o cancelado</td></tr><tr><td>unidades</td><td>entero</td><td>Unidades vendidas</td></tr><tr><td>venta_usd</td><td>decimal</td><td>Importe de la línea en USD</td></tr></tbody></table></div><h2>dim_cliente</h2><p class='sub'>Dimensión. Grano: versión de cliente. Llave: cliente_version. Historia: versiona. 215 filas construidas.</p><div class="scroll"><table class="text"><thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td>cliente_version</td><td>texto</td><td>Cliente y fecha de inicio de la versión</td></tr><tr><td>cliente_id</td><td>texto</td><td>Cliente</td></tr><tr><td>ciudad</td><td>texto</td><td>Zona de entrega</td></tr><tr><td>segmento</td><td>texto</td><td>nuevo o frecuente</td></tr><tr><td>valido_desde</td><td>fecha</td><td>Inicio de la versión, incluido</td></tr><tr><td>valido_hasta</td><td>fecha</td><td>Fin de la versión, sin incluir</td></tr></tbody></table></div><h2>dim_producto</h2><p class='sub'>Dimensión. Grano: producto. Llave: producto_id. Historia: sobrescribe. 25 filas construidas.</p><div class="scroll"><table class="text"><thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td>producto_id</td><td>texto</td><td>Código</td></tr><tr><td>producto</td><td>texto</td><td>Nombre</td></tr><tr><td>categoria</td><td>texto</td><td>Categoría</td></tr></tbody></table></div><h2>dim_fecha</h2><p class='sub'>Dimensión. Grano: día. Llave: fecha. Historia: sobrescribe. 265 filas construidas.</p><div class="scroll"><table class="text"><thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead><tbody><tr><td>fecha</td><td>fecha</td><td>Día</td></tr><tr><td>mes</td><td>texto</td><td>Año y mes</td></tr><tr><td>trimestre</td><td>texto</td><td>Año y trimestre</td></tr></tbody></table></div><h2>Carga</h2><div class="scroll"><table class="text"><thead><tr><th>Tema</th><th>Decisión</th></tr></thead><tbody><tr><td>Frecuencia</td><td>Diaria, antes de las 7 a. m.</td></tr><tr><td>Incremental por</td><td>orders.order_date, con los últimos 7 días cada vez para captar cancelaciones</td></tr><tr><td>Reproceso</td><td>Borrar y volver a insertar las fechas del rango en una sola transacción: repetirlo no duplica filas</td></tr><tr><td>Responsable</td><td>Equipo de datos</td></tr></tbody></table></div><h2>Supuestos y limitaciones</h2><div class='grid wide'><div class="card"><h3>Supuestos</h3><ul><li>Por confirmar. Fecha de entrega: No lo sé: se asume antes del próximo ciclo de reportes</li></ul></div></div><h2>Pruebas de datos</h2><div class='card'><div class="scroll"><table class=""><thead><tr><th>Prueba</th><th>Tabla</th><th>Filas revisadas</th><th>Fallas</th><th>Estado</th></tr></thead><tbody><tr><td>hecho_venta_llave_unica</td><td>hecho_venta</td><td>2268</td><td>0</td><td>pasa</td></tr><tr><td>hecho_venta_llave_sin_vacios</td><td>hecho_venta</td><td>2268</td><td>0</td><td>pasa</td></tr><tr><td>dim_cliente_llave_unica</td><td>dim_cliente</td><td>215</td><td>0</td><td>pasa</td></tr><tr><td>dim_cliente_llave_sin_vacios</td><td>dim_cliente</td><td>215</td><td>0</td><td>pasa</td></tr><tr><td>dim_producto_llave_unica</td><td>dim_producto</td><td>25</td><td>0</td><td>pasa</td></tr><tr><td>dim_producto_llave_sin_vacios</td><td>dim_producto</td><td>25</td><td>0</td><td>pasa</td></tr><tr><td>dim_fecha_llave_unica</td><td>dim_fecha</td><td>265</td><td>0</td><td>pasa</td></tr><tr><td>dim_fecha_llave_sin_vacios</td><td>dim_fecha</td><td>265</td><td>0</td><td>pasa</td></tr><tr><td>venta_con_cliente</td><td>hecho_venta</td><td>2268</td><td>0</td><td>pasa</td></tr><tr><td>venta_con_producto</td><td>hecho_venta</td><td>2268</td><td>0</td><td>pasa</td></tr><tr><td>venta_con_fecha</td><td>hecho_venta</td><td>2268</td><td>0</td><td>pasa</td></tr><tr><td>estado_valido</td><td>hecho_venta</td><td>2268</td><td>0</td><td>pasa</td></tr><tr><td>unidades_positivas</td><td>hecho_venta</td><td>2268</td><td>0</td><td>pasa</td></tr><tr><td>venta_cuadra_con_fuente</td><td>hecho_venta</td><td>2268</td><td>0</td><td>pasa</td></tr><tr><td>unidades_cuadran_con_fuente</td><td>hecho_venta</td><td>2268</td><td>0</td><td>pasa</td></tr><tr><td>productos_con_ficha</td><td>order_items</td><td>2268</td><td>12</td><td>aviso</td></tr><tr><td>pedidos_recientes</td><td>orders</td><td>900</td><td>0</td><td>pasa</td></tr></tbody></table></div></div><h2>Aprobaciones humanas</h2><div class='grid'><div class="card gate aprobada"><h3>G1 · Pregunta, alcance y definiciones</h3><div class="state">Aprobada</div><div class="sub">Demostración · (fecha de ejecución)<br>huella 558912dd887c</div></div><div class="card gate aprobada"><h3>G2 · Fuentes, plan y consultas</h3><div class="state">Aprobada</div><div class="sub">Demostración · (fecha de ejecución)<br>huella 1d08f83abb6b</div></div><div class="card gate aprobada"><h3>G3 · Hallazgos, supuestos y limitaciones</h3><div class="state">Aprobada</div><div class="sub">Demostración · (fecha de ejecución)<br>huella 7c446dde6d2f</div></div><div class="card gate pendiente"><h3>G4 · Envío o publicación externa</h3><div class="state">Pendiente</div><div class="sub">Sin publicar ni enviar: requiere aprobación</div></div></div><h2>Trazabilidad</h2><div class='card'><p class='sub'>Fuente: orders.csv, order_items.csv, customers.csv, products.csv. Periodo: Pedidos de 2026-01-01 a 2026-09-30. Aprobado por Demostración el (fecha de ejecución).</p><details><summary>consultas/dim_cliente.sql</summary><pre>-- Pregunta: ¿Qué segmento y ciudad tenía cada cliente en cada momento?
+-- Grano: una fila por versión de cliente
+
+SELECT customer_id || &#x27;-&#x27; || updated_date AS cliente_version,
+       customer_id AS cliente_id,
+       city AS ciudad,
+       segment AS segmento,
+       updated_date AS valido_desde,
+       COALESCE(LEAD(updated_date) OVER (PARTITION BY customer_id ORDER BY updated_date), &#x27;9999-12-31&#x27;) AS valido_hasta
+FROM customers
+ORDER BY cliente_version
+</pre></details><details><summary>consultas/dim_fecha.sql</summary><pre>-- Pregunta: ¿Por qué periodos se puede agrupar la venta?
+-- Grano: una fila por día con pedidos
+
+SELECT DISTINCT order_date AS fecha,
+       substr(order_date, 1, 7) AS mes,
+       substr(order_date, 1, 4) || &#x27;-Q&#x27; || ((CAST(substr(order_date, 6, 2) AS INTEGER) + 2) / 3) AS trimestre
+FROM orders
+ORDER BY fecha
+</pre></details><details><summary>consultas/dim_producto.sql</summary><pre>-- Pregunta: ¿Qué productos se venden y en qué categoría?
+-- Grano: una fila por producto, más una fila para ventas sin ficha de producto
+
+SELECT product_id AS producto_id, product_name AS producto, category AS categoria
+FROM products
+UNION ALL
+SELECT &#x27;sin_ficha&#x27;, &#x27;Sin ficha de producto&#x27;, &#x27;sin_dato&#x27;
+ORDER BY producto_id
+</pre></details><details><summary>consultas/hecho_venta.sql</summary><pre>-- Pregunta: ¿Cuánto se vendió, de qué producto y a qué versión de cliente?
+-- Grano: una fila por línea de pedido
+
+SELECT i.order_id || &#x27;-&#x27; || i.line AS venta_id,
+       o.order_date AS fecha,
+       c.customer_id || &#x27;-&#x27; || c.updated_date AS cliente_version,
+       COALESCE(p.product_id, &#x27;sin_ficha&#x27;) AS producto_id,
+       o.status AS estado,
+       i.units AS unidades,
+       i.amount_usd AS venta_usd
+FROM order_items AS i
+JOIN orders AS o ON o.order_id = i.order_id
+JOIN customers AS c ON c.customer_id = o.customer_id
+ AND c.updated_date = (SELECT MAX(v.updated_date) FROM customers AS v
+                       WHERE v.customer_id = o.customer_id AND v.updated_date &lt;= o.order_date)
+LEFT JOIN products AS p ON p.product_id = i.product_id
+ORDER BY venta_id
+</pre></details><details><summary>bitacora_limpieza.md</summary><pre># Bitácora de limpieza
+
+Los archivos de `datos/raw` no se modifican.
+
+## customers
+
+| regla | filas afectadas |
+|---|---|
+| filas de entrada | 215 |
+| filas de salida | 215 |
+
+## order_items
+
+| regla | filas afectadas |
+|---|---|
+| filas de entrada | 2283 |
+| eliminar duplicados por order_id, line | 15 |
+| filas de salida | 2268 |
+
+## orders
+
+| regla | filas afectadas |
+|---|---|
+| filas de entrada | 900 |
+| normalizar `status` | 27 |
+| filas de salida | 900 |
+
+## products
+
+| regla | filas afectadas |
+|---|---|
+| filas de entrada | 24 |
+| filas de salida | 24 |
+</pre></details><details><summary>revision.md</summary><pre># Revisión automática: aprobado
+
+- [x] Resultados idénticos al repetir el plan aprobado
+- [x] Pruebas de datos superadas
+- [x] Ningún visual ni relato usa un modelo que no validó
+
+## Advertencias
+
+- productos_con_ficha: 12 filas con aviso 
+</pre></details><details><summary>decisiones.md</summary><pre># Decisiones del caso
+
+Quién aprobó qué, y sobre qué versión de los archivos.
+
+## G1 aprobada · Pregunta, alcance y definiciones
+- Decide: Demostración (SIMULADA, solo para el ejemplo)
+- Fecha: (fecha de ejecución)
+- Huella: `558912dd887c`
+- Archivos: caso.json, brief.md
+- Nota: -
+
+## G2 aprobada · Fuentes, plan y consultas
+- Decide: Demostración (SIMULADA, solo para el ejemplo)
+- Fecha: (fecha de ejecución)
+- Huella: `1d08f83abb6b`
+- Archivos: datos/raw/customers.csv, datos/raw/order_items.csv, datos/raw/orders.csv, datos/raw/products.csv, limpieza.json, consultas/dim_cliente.sql, consultas/dim_fecha.sql, consultas/dim_producto.sql, consultas/hecho_venta.sql, calidad.json, modelo.json
+- Nota: -
+
+## G3 aprobada · Hallazgos, supuestos y limitaciones
+- Decide: Demostración (SIMULADA, solo para el ejemplo)
+- Fecha: (fecha de ejecución)
+- Huella: `7c446dde6d2f`
+- Archivos: revision.json, resultados/calidad.json, resultados/dim_cliente.json, resultados/dim_fecha.json, resultados/dim_producto.json, resultados/hecho_venta.json
+- Nota: -
+</pre></details></div></main></body></html>

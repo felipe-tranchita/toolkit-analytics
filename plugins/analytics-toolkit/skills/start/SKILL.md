@@ -1,53 +1,58 @@
 ---
 name: start
-description: Orquesta un pedido de análisis de punta a punta (brief, métricas, datos, análisis, revisión, tablero) con compuertas humanas. Úsalo cuando la persona pida analizar un embudo, canales, campañas, cohortes, una pregunta de negocio o "quiero un tablero", o no sepa qué skill usar.
+description: Punto de entrada de analytics-toolkit. Recibe un pedido de análisis de datos, ingeniería de datos, business analysis o BI, elige la ruta y coordina el caso hasta la entrega. Úsalo al empezar un caso, al retomarlo o si no está claro qué skill usar.
 ---
 
-# start: del brief al tablero
+# start: del pedido a la entrega
 
-Corre en la conversación principal: solo aquí se pueden pedir aprobaciones.
+Corre en la conversación principal: solo aquí se piden aprobaciones. `tk` abrevia
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tk.py"` (en Windows, `python`).
 
-Antes de nada lee las reglas en `${CLAUDE_PLUGIN_ROOT}/rules/`. La herramienta determinista es
-`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tk.py"` (en Windows, `python`). Abajo se abrevia `tk`.
+## 1. Caso o modo rápido
 
-## 0. Entender el pedido
-Identifica enfoque, pregunta de negocio y decisión que se tomará. Si es marketing o Growth, usa el skill `marketing`.
-Customer Success y finanzas aún no están cubiertos: dilo y ofrece el flujo general.
+**Modo rápido:** para una duda puntual (explicar una fórmula, corregir una consulta) responde directo con el skill que
+corresponda, sin caso ni subagentes, con supuestos escritos y sin publicar.
 
-Crea el caso en `casos/<nombre-corto>/`:
-- Embudo de SaaS para pymes, o la persona pide una demo: `tk init --case casos/<nombre> --example growth-funnel`
-  (datos sintéticos, definiciones, limpieza y consultas ya redactadas como borrador).
-- Datos propios: `tk init --case casos/<nombre>`, copia los CSV a `datos/raw/` y redacta los archivos.
+**Caso:** si hay una decisión de negocio detrás. Elige la ruta por lo que se va a entregar, no por el cargo de quien pide:
 
-## 1. G1: pregunta, alcance y definiciones
-Redacta o ajusta `brief.md` con lo que la persona dijo y `metricas.json` (skill `metrics`). Ejecuta `tk metrics --case ...`.
-Muestra pregunta, alcance, fuera de alcance y una tabla corta de métricas con fórmula y dueño. Pregunta:
-"¿Apruebas G1? ¿Con qué nombre lo registro?" Detente y espera.
+| Ruta | Cuándo | Entrega |
+|---|---|---|
+| `data-analyst` | Explicar qué pasó y por qué, comparar, medir un efecto, pronosticar, recomendar con datos | Hallazgos y tablero |
+| `data-engineer` | Modelar tablas, unir fuentes, validar calidad, diseñar un pipeline | Modelo probado y su documento |
+| `business-analyst` | Problema sin definir, requisitos, procesos, opciones, prioridades, caso de negocio | Árbol y recomendación |
+| `bi` | Medición recurrente: KPI, modelo semántico, tablero que se consulta cada semana o mes | Tablero y especificación |
 
-Tras el sí: `tk approve --case ... --gate G1 --by "<nombre>"`. El hook pedirá además confirmar el comando.
+Si el pedido cruza roles, combina rutas: cada compuerta aprueba los archivos de todas. Si dudas entre dos, pregunta qué
+entrega necesita. Confirma la ruta en una frase.
 
-## 2. G2: fuentes, limpieza y consultas
-Delega en el agent `analytics-toolkit:data-engineer`: perfilar (`tk profile`), ajustar `limpieza.json` y
-`consultas/*.sql`. Muestra: problemas de calidad encontrados, qué regla corrige cada uno y qué responde cada
-consulta. Pide G2 y detente. No ejecutes limpieza ni consultas antes.
+Crea el caso: `tk init --case casos/<nombre> --route <ruta>` (repetible). Para una demo, `--example <nombre>`;
+`tk init --help` los lista.
 
-## 3. Análisis
-Delega en `analytics-toolkit:analyst`: `tk clean`, `tk query`, `tk stats` y redactar `hallazgos.json`.
-En el ejemplo, parte del borrador con `tk add-findings --case ... --example growth-funnel` y verifica que
-cada afirmación se sostenga con los resultados.
+Suma un skill de dominio si aplica: `marketing`, `cs-ops` o `finance`. Aporta definiciones y trampas; no cambia el flujo.
 
-## 4. Revisión y G3
-Delega en `analytics-toolkit:reviewer` (ejecuta `tk review`). Si rechaza, corrige y repite.
-Muestra hallazgos con sus cifras, confianza, supuestos, limitaciones y las observaciones del reviewer.
-Pide G3 y detente.
+## 2. Avanzar
 
-## 5. Entrega
-Delega en `analytics-toolkit:storyteller`: `tk render`. Entrega la ruta del tablero y un resumen de tres líneas.
+Al retomar un caso, `tk status` muestra qué está aprobado y por quién.
 
-## G4
-El toolkit no envía ni publica. Si la persona pide compartir fuera, explica qué saldría, a quién y pide G4;
-tras el sí registra `tk approve --gate G4` y deja que ella haga el envío.
+Repite hasta terminar: ejecuta `tk next --case <caso>` y haz **solo** ese paso. No adelantes pasos ni los deduzcas de memoria.
 
-## Si algo cambia
-Si la persona corrige una definición, consulta o dato ya aprobado, ejecuta `tk status --case ...`, di qué
-compuertas vencieron y pídelas de nuevo.
+| Responsable | Qué haces |
+|---|---|
+| `intake`, `metrics` | Usa ese skill aquí, con la persona |
+| `tk` | Ejecuta el comando que indica |
+| `business-analyst`, `data-engineer`, `analyst`, `bi-developer`, `storyteller`, `reviewer` | Delega en `analytics-toolkit:<agent>`. Dale la carpeta del caso, el paso y el skill de dominio; no le resumas las reglas |
+| `persona` | Muestra el resumen, pregunta y detente |
+
+En un ejemplo, el plan ya viene escrito y `tk draft` copia los borradores de resultados: revísalos con la persona igual.
+
+## 3. Compuertas
+
+- Muestra lo mínimo para decidir: qué se aprueba, qué quedó como supuesto y qué riesgo tiene. En G3 incluye el veredicto y
+  las observaciones del reviewer.
+- Tras un sí explícito: `tk approve --case <caso> --gate G# --by "<nombre>"`. Si pide cambios, `tk reject` con `--note`.
+- Si algo ya aprobado cambia, `tk next` vuelve a la compuerta que venció. Explícalo en una frase.
+
+## 4. Entrega
+
+Entrega las rutas de los archivos y un resumen de tres líneas. Pregunta el nombre del proyecto y ejecuta `tk package`. El
+toolkit no envía ni publica: si la persona quiere compartir fuera, di qué saldría y a quién, pide G4 y deja que ella lo envíe.

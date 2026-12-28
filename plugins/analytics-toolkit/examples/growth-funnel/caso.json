@@ -1,0 +1,27 @@
+{
+  "rutas": [
+    "data-analyst"
+  ],
+  "entrevista": {
+    "decision": "Reparto del presupuesto de adquisición del próximo trimestre",
+    "decide": "Dirección de Growth",
+    "pregunta": "¿Por qué subió el gasto de adquisición en el tercer trimestre de 2026 sin que los clientes pagos crecieran al mismo ritmo, y a qué canal conviene mover presupuesto?",
+    "audiencia": "Equipo de Growth",
+    "formatos": [
+      "tablero",
+      "one_pager",
+      "presentacion",
+      "mensaje"
+    ],
+    "periodo": "Cohortes de 2026-01 a 2026-09, observadas hasta 2026-11-30",
+    "poblacion": "Leads únicos de los cinco canales, sin cuentas de prueba",
+    "fuentes": [
+      "leads.csv",
+      "spend.csv"
+    ],
+    "permisos": "Datos sintéticos, uso libre",
+    "sensibilidad": "Sin datos personales",
+    "criterio_exito": "Una recomendación de reparto con cifras trazables",
+    "fecha": "No lo sé: se asume antes de planear el próximo trimestre"
+  }
+}

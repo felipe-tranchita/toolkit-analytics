@@ -8,7 +8,8 @@
     "ventana_activacion_dias": 14,
     "ventana_pago_dias": 60,
     "margen_bruto": 0.8,
-    "tope_ltv_meses": 36
+    "tope_ltv_meses": 36,
+    "referencia_ltv_cac": 3
   },
   "dimensiones": [
     "channel",

@@ -1,0 +1,26 @@
+{
+  "rutas": [
+    "bi"
+  ],
+  "entrevista": {
+    "permisos": "Datos sintéticos, uso libre",
+    "sensibilidad": "Sin datos personales",
+    "fecha": "No lo sé: se asume antes del próximo ciclo de reportes",
+    "decision": "Dónde reforzar el equipo de soporte el próximo trimestre",
+    "decide": "Dirección de Soporte",
+    "pregunta": "¿En qué equipo se perdió el cumplimiento de la primera respuesta en el tercer trimestre de 2026?",
+    "audiencia": "Líderes de Soporte",
+    "formatos": [
+      "tablero",
+      "documento",
+      "excel"
+    ],
+    "periodo": "Tickets de 2026-04-01 a 2026-09-30",
+    "poblacion": "Tickets únicos de los tres equipos, en días hábiles",
+    "fuentes": [
+      "tickets.csv",
+      "teams.csv"
+    ],
+    "criterio_exito": "Identificar el equipo y dejar un tablero que se pueda repetir cada semana"
+  }
+}

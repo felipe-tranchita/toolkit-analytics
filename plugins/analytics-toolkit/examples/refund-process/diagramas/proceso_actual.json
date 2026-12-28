@@ -1,0 +1,66 @@
+{
+  "tipo": "proceso",
+  "titulo": "El reembolso espera dos veces: segunda firma y día de pago",
+  "descripcion": "Proceso actual de reembolsos por responsable, de la solicitud al pago",
+  "carriles": [
+    "Cliente",
+    "Soporte",
+    "Finanzas"
+  ],
+  "pasos": [
+    {
+      "id": "a",
+      "texto": "Pide el reembolso",
+      "carril": "Cliente"
+    },
+    {
+      "id": "b",
+      "texto": "Revisa datos y motivo",
+      "carril": "Soporte"
+    },
+    {
+      "id": "c",
+      "texto": "Primera aprobación",
+      "carril": "Soporte"
+    },
+    {
+      "id": "d",
+      "texto": "Segunda firma",
+      "carril": "Finanzas",
+      "destacar": true
+    },
+    {
+      "id": "e",
+      "texto": "Pago semanal",
+      "carril": "Finanzas",
+      "destacar": true
+    },
+    {
+      "id": "f",
+      "texto": "Recibe el dinero",
+      "carril": "Cliente"
+    }
+  ],
+  "conexiones": [
+    {
+      "de": "a",
+      "a": "b"
+    },
+    {
+      "de": "b",
+      "a": "c"
+    },
+    {
+      "de": "c",
+      "a": "d"
+    },
+    {
+      "de": "d",
+      "a": "e"
+    },
+    {
+      "de": "e",
+      "a": "f"
+    }
+  ]
+}

@@ -1,4 +1,7 @@
--- CAC, ARPA, churn, LTV y payback por canal
+-- Pregunta: ¿Cuánto cuesta y cuánto devuelve cada canal?
+-- Grano: una fila por canal
+-- Nota: CAC, ARPA, churn, LTV y payback por canal
+
 WITH p AS (
   SELECT (SELECT value FROM params WHERE name = 'margen_bruto') AS margin,
          (SELECT value FROM params WHERE name = 'tope_ltv_meses') AS cap,

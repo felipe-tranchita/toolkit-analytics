@@ -1,0 +1,15 @@
+{
+  "analisis": [
+    {
+      "id": "ingreso",
+      "pregunta": "¿La diferencia viene de precio, volumen o mezcla?",
+      "type": "price_volume_mix",
+      "query": "01_lineas",
+      "group_column": "line",
+      "units0": "units_plan",
+      "revenue0": "revenue_plan",
+      "units1": "units_real",
+      "revenue1": "revenue_real"
+    }
+  ]
+}

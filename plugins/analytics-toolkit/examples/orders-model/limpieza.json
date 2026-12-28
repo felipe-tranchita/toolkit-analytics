@@ -1,0 +1,18 @@
+{
+  "tables": {
+    "orders": {
+      "normalize": {
+        "status": {
+          "Entregado": "entregado",
+          "Cancelado": "cancelado"
+        }
+      }
+    },
+    "order_items": {
+      "dedupe_on": [
+        "order_id",
+        "line"
+      ]
+    }
+  }
+}

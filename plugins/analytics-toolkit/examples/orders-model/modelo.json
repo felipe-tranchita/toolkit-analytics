@@ -1,0 +1,170 @@
+{
+  "tablas": [
+    {
+      "nombre": "hecho_venta",
+      "tipo": "hecho",
+      "consulta": "hecho_venta",
+      "grano": "línea de pedido",
+      "llave": [
+        "venta_id"
+      ],
+      "historia": "no aplica",
+      "columnas": [
+        {
+          "nombre": "venta_id",
+          "tipo": "texto",
+          "descripcion": "Pedido y número de línea"
+        },
+        {
+          "nombre": "fecha",
+          "tipo": "fecha",
+          "descripcion": "Día del pedido"
+        },
+        {
+          "nombre": "cliente_version",
+          "tipo": "texto",
+          "descripcion": "Versión del cliente vigente ese día"
+        },
+        {
+          "nombre": "producto_id",
+          "tipo": "texto",
+          "descripcion": "Producto, o 'sin_ficha'"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "texto",
+          "descripcion": "entregado o cancelado"
+        },
+        {
+          "nombre": "unidades",
+          "tipo": "entero",
+          "descripcion": "Unidades vendidas"
+        },
+        {
+          "nombre": "venta_usd",
+          "tipo": "decimal",
+          "descripcion": "Importe de la línea en USD"
+        }
+      ]
+    },
+    {
+      "nombre": "dim_cliente",
+      "tipo": "dimension",
+      "consulta": "dim_cliente",
+      "grano": "versión de cliente",
+      "llave": [
+        "cliente_version"
+      ],
+      "historia": "versiona",
+      "columnas": [
+        {
+          "nombre": "cliente_version",
+          "tipo": "texto",
+          "descripcion": "Cliente y fecha de inicio de la versión"
+        },
+        {
+          "nombre": "cliente_id",
+          "tipo": "texto",
+          "descripcion": "Cliente"
+        },
+        {
+          "nombre": "ciudad",
+          "tipo": "texto",
+          "descripcion": "Zona de entrega"
+        },
+        {
+          "nombre": "segmento",
+          "tipo": "texto",
+          "descripcion": "nuevo o frecuente"
+        },
+        {
+          "nombre": "valido_desde",
+          "tipo": "fecha",
+          "descripcion": "Inicio de la versión, incluido"
+        },
+        {
+          "nombre": "valido_hasta",
+          "tipo": "fecha",
+          "descripcion": "Fin de la versión, sin incluir"
+        }
+      ]
+    },
+    {
+      "nombre": "dim_producto",
+      "tipo": "dimension",
+      "consulta": "dim_producto",
+      "grano": "producto",
+      "llave": [
+        "producto_id"
+      ],
+      "historia": "sobrescribe",
+      "columnas": [
+        {
+          "nombre": "producto_id",
+          "tipo": "texto",
+          "descripcion": "Código"
+        },
+        {
+          "nombre": "producto",
+          "tipo": "texto",
+          "descripcion": "Nombre"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "texto",
+          "descripcion": "Categoría"
+        }
+      ]
+    },
+    {
+      "nombre": "dim_fecha",
+      "tipo": "dimension",
+      "consulta": "dim_fecha",
+      "grano": "día",
+      "llave": [
+        "fecha"
+      ],
+      "historia": "sobrescribe",
+      "columnas": [
+        {
+          "nombre": "fecha",
+          "tipo": "fecha",
+          "descripcion": "Día"
+        },
+        {
+          "nombre": "mes",
+          "tipo": "texto",
+          "descripcion": "Año y mes"
+        },
+        {
+          "nombre": "trimestre",
+          "tipo": "texto",
+          "descripcion": "Año y trimestre"
+        }
+      ]
+    }
+  ],
+  "relaciones": [
+    {
+      "de": "hecho_venta.fecha",
+      "a": "dim_fecha.fecha",
+      "cardinalidad": "muchos_a_uno"
+    },
+    {
+      "de": "hecho_venta.cliente_version",
+      "a": "dim_cliente.cliente_version",
+      "cardinalidad": "muchos_a_uno"
+    },
+    {
+      "de": "hecho_venta.producto_id",
+      "a": "dim_producto.producto_id",
+      "cardinalidad": "muchos_a_uno"
+    }
+  ],
+  "pipeline": {
+    "frecuencia": "Diaria, antes de las 7 a. m.",
+    "incremental_por": "orders.order_date, con los últimos 7 días cada vez para captar cancelaciones",
+    "reproceso": "Borrar y volver a insertar las fechas del rango en una sola transacción: repetirlo no duplica filas",
+    "responsable": "Equipo de datos"
+  }
+}

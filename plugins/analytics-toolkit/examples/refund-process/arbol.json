@@ -1,0 +1,54 @@
+{
+  "problema": "El cliente espera demasiado para recibir su reembolso",
+  "ramas": [
+    {
+      "nombre": "Entrada del pedido",
+      "hipotesis": [
+        {
+          "texto": "Llegan solicitudes sin comprobante",
+          "evidencia": "Parte de casos devueltos por datos incompletos",
+          "fuente": "Muestra de casos",
+          "prioridad": "alta"
+        },
+        {
+          "texto": "El formulario no pide el motivo",
+          "evidencia": "Revisión de los campos del formulario",
+          "fuente": "Formulario actual",
+          "prioridad": "media"
+        }
+      ]
+    },
+    {
+      "nombre": "Aprobación",
+      "hipotesis": [
+        {
+          "texto": "Todo monto requiere doble aprobación",
+          "evidencia": "Tiempo en espera de la segunda firma por rango de monto",
+          "fuente": "Muestra de casos",
+          "prioridad": "alta"
+        },
+        {
+          "texto": "No hay responsable de respaldo",
+          "evidencia": "Casos detenidos por ausencias",
+          "fuente": "Entrevista con Finanzas",
+          "prioridad": "media"
+        }
+      ]
+    },
+    {
+      "nombre": "Pago",
+      "hipotesis": [
+        {
+          "texto": "Los pagos se hacen un día por semana",
+          "evidencia": "Calendario de pagos y días entre aprobación y pago",
+          "fuente": "Entrevista con Finanzas",
+          "prioridad": "alta"
+        }
+      ]
+    }
+  ],
+  "fuera_de_alcance": [
+    "Política comercial de devoluciones",
+    "Contracargos y fraude"
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "usuario": "Líderes de Soporte",
+  "decision": "Dónde reforzar el equipo",
+  "etiquetas": {
+    "chat": "Chat",
+    "correo": "Correo",
+    "telefono": "Teléfono"
+  },
+  "bloques": [
+    {
+      "tipo": "kpi",
+      "titulo": "Primera respuesta a tiempo",
+      "subtitulo": "Tickets respondidos dentro del límite, jul-sep",
+      "query": "01_periodos",
+      "where": {
+        "period": "jul-sep"
+      },
+      "column": "sla_rate",
+      "format": "pct",
+      "sentido": "sube",
+      "comparar": {
+        "where": {
+          "period": "abr-jun"
+        },
+        "texto": "abr-jun"
+      }
+    },
+    {
+      "tipo": "kpi",
+      "titulo": "Tickets",
+      "subtitulo": "Tickets únicos, jul-sep",
+      "query": "01_periodos",
+      "where": {
+        "period": "jul-sep"
+      },
+      "column": "tickets",
+      "format": "int",
+      "comparar": {
+        "where": {
+          "period": "abr-jun"
+        },
+        "texto": "abr-jun"
+      }
+    },
+    {
+      "tipo": "kpi",
+      "titulo": "Horas de resolución",
+      "subtitulo": "Mediana, jul-sep",
+      "query": "01_periodos",
+      "where": {
+        "period": "jul-sep"
+      },
+      "column": "median_hours",
+      "format": "num",
+      "sentido": "baja",
+      "comparar": {
+        "where": {
+          "period": "abr-jun"
+        },
+        "texto": "abr-jun"
+      }
+    },
+    {
+      "tipo": "kpi",
+      "titulo": "CSAT",
+      "subtitulo": "Notas 4 y 5 sobre encuestas respondidas",
+      "query": "01_periodos",
+      "where": {
+        "period": "jul-sep"
+      },
+      "column": "csat_rate",
+      "format": "pct",
+      "sentido": "sube",
+      "comparar": {
+        "where": {
+          "period": "abr-jun"
+        },
+        "texto": "abr-jun"
+      }
+    },
+    {
+      "tipo": "lineas",
+      "titulo": "Facturación deja de cumplir desde julio",
+      "subtitulo": "Primera respuesta dentro del límite, por mes",
+      "query": "02_mes_equipo",
+      "x": "month",
+      "y": "sla_rate",
+      "serie": "team",
+      "destacar": "Facturación",
+      "format": "pct"
+    },
+    {
+      "tipo": "barras",
+      "titulo": "En el Q3, Facturación queda lejos de la meta",
+      "subtitulo": "Primera respuesta dentro del límite, jul-sep",
+      "query": "03_equipo_periodo",
+      "where": {
+        "period": "jul-sep"
+      },
+      "categoria": "team",
+      "valor": "sla_rate",
+      "format": "pct",
+      "destacar": "Facturación",
+      "referencia": {
+        "param": "meta_sla",
+        "texto": "meta"
+      }
+    },
+    {
+      "tipo": "barras",
+      "titulo": "El canal no explica la caída por sí solo",
+      "subtitulo": "Primera respuesta dentro del límite por canal, jul-sep",
+      "query": "05_canal",
+      "categoria": "channel",
+      "valor": "sla_rate",
+      "format": "pct"
+    },
+    {
+      "tipo": "tabla",
+      "titulo": "Volumen diario y cumplimiento por equipo",
+      "subtitulo": "Tickets por día hábil, por periodo",
+      "query": "03_equipo_periodo",
+      "columnas": [
+        {
+          "column": "team",
+          "texto": "Equipo"
+        },
+        {
+          "column": "period",
+          "texto": "Periodo"
+        },
+        {
+          "column": "agents",
+          "texto": "Agentes",
+          "format": "int"
+        },
+        {
+          "column": "tickets_day",
+          "texto": "Tickets por día",
+          "format": "num"
+        },
+        {
+          "column": "sla_rate",
+          "texto": "A tiempo",
+          "format": "pct"
+        }
+      ]
+    }
+  ]
+}

@@ -21,11 +21,11 @@ registrar cada una aparece la confirmación del hook con el texto «Compuerta hu
 |---|---|---|
 | 0:00–0:30 | README, diagrama de compuertas | «El analista pierde tiempo armando, no decidiendo. Aquí la IA arma y la persona decide. Datos sintéticos.» |
 | 0:30–0:55 | `Configura mi toolkit` | «Sin librerías: revisa Python y deja un ejemplo listo.» |
-| 0:55–1:45 | Pega el brief. Aparecen definiciones. **G1** | «Antes de calcular nada, acordamos qué es activación y qué entra en el CAC.» Aprueba con tu nombre y muestra la confirmación. |
+| 0:55–1:45 | Pega el brief. Aparecen la entrevista y las definiciones. **G1** | «Antes de calcular nada, acordamos qué es activación y qué entra en el CAC.» Aprueba con tu nombre y muestra la confirmación. |
 | 1:45–2:30 | Perfil de datos, reglas y consultas. **G2** | «Encontró duplicados, canales escritos de varias formas y pagos con fecha imposible. Nada se ejecuta sin mi visto bueno.» |
 | 2:30–3:30 | Consultas, revisión, hallazgos. **G3** | «Un agent revisor que no edita concilia totales. Ninguna cifra se escribe a mano.» |
 | 3:30–4:30 | Tablero en el navegador | Resumen, compuertas, LTV/CAC, curva de activación, definiciones y trazabilidad. |
-| 4:30–5:00 | Cambia una definición o enseña G4 pendiente | «Si cambio una definición, las aprobaciones vencen. Publicar requiere otra compuerta.» Cierra con la hoja de ruta: CS y WFM, finanzas. |
+| 4:30–5:00 | Cambia una definición o enseña G4 pendiente | «Si cambio una definición, las aprobaciones vencen. Publicar requiere otra compuerta.» Cierra con los otros roles: el mismo flujo sirve a Data Engineer, Business Analyst y BI. |
 
 ## Brief para pegar
 
@@ -49,8 +49,8 @@ Pide: «Cambia el margen bruto a 70 % y dime qué compuertas vencen». Debe resp
 - **¿Qué evita que la IA se apruebe sola?** El comando de aprobación dispara una confirmación del hook y queda en
   `decisiones.md` con huella. Es una red de seguridad, no un control de acceso.
 - **¿Qué pasa con datos reales?** Solo lectura, aprobación previa de consultas (G2) y agregados en entregables.
-  Los conectores son una fase posterior.
-- **¿Cuánto tiempo ahorra?** Aún no medido. El método está en la SPEC §9; no des una cifra sin medirla.
+  Las bases se leen con `tk extract`, que pide confirmación y nunca recibe credenciales.
+- **¿Cuánto tiempo ahorra?** Aún no medido. El método está en la SPEC, sección 11; no des una cifra sin medirla.
 
 ## Instalación
 

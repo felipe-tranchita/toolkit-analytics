@@ -1,0 +1,26 @@
+{
+  "herramienta": "ninguna",
+  "entidades": [
+    {
+      "nombre": "[COMPLETAR]",
+      "tabla": "[COMPLETAR]",
+      "grano": "[COMPLETAR]",
+      "llave": "[COMPLETAR]"
+    }
+  ],
+  "relaciones": [],
+  "metricas": [
+    "[COMPLETAR]"
+  ],
+  "jerarquias": [],
+  "permisos": [
+    {
+      "rol": "[COMPLETAR]",
+      "alcance": "[COMPLETAR]"
+    }
+  ],
+  "actualizacion": {
+    "frecuencia": "[COMPLETAR]",
+    "responsable": "[COMPLETAR]"
+  }
+}

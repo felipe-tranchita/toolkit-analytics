@@ -1,0 +1,99 @@
+{
+  "moneda": "usd",
+  "horizonte_meses": 24,
+  "tasa_descuento_anual": 0.12,
+  "sensibilidad": 0.2,
+  "escenarios": {
+    "pesimista": {
+      "beneficio": 0.6,
+      "costo": 1.25
+    },
+    "base": {
+      "beneficio": 1,
+      "costo": 1
+    },
+    "optimista": {
+      "beneficio": 1.2,
+      "costo": 1
+    }
+  },
+  "opciones": [
+    {
+      "id": "regla",
+      "nombre": "Regla de montos y formulario completo",
+      "mes_inicio_beneficio": 2,
+      "inversion": {
+        "valor": 6000,
+        "supuesto": "Horas internas de configuración y capacitación"
+      },
+      "costo_mensual": {
+        "valor": 200,
+        "supuesto": "Seguimiento mensual"
+      },
+      "beneficio_mensual": {
+        "valor": 1900,
+        "supuesto": "Horas de retrabajo evitadas"
+      }
+    },
+    {
+      "id": "automatizar",
+      "nombre": "Automatizar el flujo completo",
+      "mes_inicio_beneficio": 5,
+      "inversion": {
+        "valor": 38000,
+        "supuesto": "Cotización ficticia"
+      },
+      "costo_mensual": {
+        "valor": 900,
+        "supuesto": "Licencia y soporte"
+      },
+      "beneficio_mensual": {
+        "valor": 3600,
+        "supuesto": "Horas evitadas y menos reclamos"
+      }
+    }
+  ],
+  "arbol_decision": {
+    "nombre": "Elegir opción",
+    "opciones": [
+      {
+        "nombre": "Regla de montos",
+        "azar": [
+          {
+            "probabilidad": 0.8,
+            "nodo": {
+              "nombre": "Se adopta",
+              "valor": 29000
+            }
+          },
+          {
+            "probabilidad": 0.2,
+            "nodo": {
+              "nombre": "Se adopta a medias",
+              "valor": 8000
+            }
+          }
+        ]
+      },
+      {
+        "nombre": "Automatizar",
+        "azar": [
+          {
+            "probabilidad": 0.55,
+            "nodo": {
+              "nombre": "Sale a tiempo",
+              "valor": 12000
+            }
+          },
+          {
+            "probabilidad": 0.45,
+            "nodo": {
+              "nombre": "Se retrasa",
+              "valor": -20000
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

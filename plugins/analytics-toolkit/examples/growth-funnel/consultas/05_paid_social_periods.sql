@@ -1,4 +1,7 @@
--- paid_social antes y durante la campaña de alcance amplio
+-- Pregunta: ¿Qué cambió en social pago con la campaña de alcance amplio?
+-- Grano: una fila por periodo
+-- Nota: paid_social antes y durante la campaña de alcance amplio
+
 WITH p AS (
   SELECT (SELECT value FROM params WHERE name = 'ventana_activacion_dias') AS act,
          (SELECT value FROM params WHERE name = 'ventana_pago_dias') AS pay

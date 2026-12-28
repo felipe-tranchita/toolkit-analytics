@@ -1,0 +1,178 @@
+{
+  "usuario": "Equipo de Growth",
+  "decision": "Reparto del presupuesto de adquisición",
+  "etiquetas": {
+    "paid_search": "Búsqueda paga",
+    "paid_social": "Social pago",
+    "organic": "Orgánico",
+    "referral": "Referidos",
+    "partners": "Alianzas"
+  },
+  "bloques": [
+    {
+      "tipo": "kpi",
+      "titulo": "Leads",
+      "subtitulo": "Leads únicos, sin cuentas de prueba",
+      "query": "06_totals",
+      "column": "leads",
+      "format": "int"
+    },
+    {
+      "tipo": "kpi",
+      "titulo": "Clientes pagos nuevos",
+      "subtitulo": "Pagan dentro de la ventana definida",
+      "query": "06_totals",
+      "column": "paid",
+      "format": "int"
+    },
+    {
+      "tipo": "kpi",
+      "titulo": "CAC combinado",
+      "subtitulo": "Gasto de canal sobre clientes nuevos",
+      "query": "06_totals",
+      "column": "cac",
+      "format": "usd"
+    },
+    {
+      "tipo": "kpi",
+      "titulo": "Registro a pago",
+      "subtitulo": "Clientes pagos sobre registros",
+      "query": "06_totals",
+      "column": "paid_rate",
+      "format": "pct"
+    },
+    {
+      "tipo": "lineas",
+      "titulo": "La activación de social pago cae desde julio",
+      "subtitulo": "Registros activados dentro de la ventana, por mes de creación",
+      "query": "03_monthly_trend",
+      "x": "month",
+      "y": "activation_rate",
+      "serie": "channel",
+      "destacar": "paid_social",
+      "format": "pct"
+    },
+    {
+      "tipo": "barras",
+      "titulo": "Social pago queda bajo la referencia de retorno",
+      "subtitulo": "LTV sobre CAC por canal, todo el periodo",
+      "query": "02_unit_economics",
+      "categoria": "channel",
+      "valor": "ltv_cac",
+      "format": "ratio",
+      "destacar": "paid_social",
+      "referencia": {
+        "param": "referencia_ltv_cac",
+        "texto": "referencia"
+      }
+    },
+    {
+      "tipo": "barras",
+      "titulo": "También convierte menos registros en clientes",
+      "subtitulo": "Clientes pagos sobre registros, por canal",
+      "query": "01_funnel_by_channel",
+      "categoria": "channel",
+      "valor": "paid_rate",
+      "format": "pct",
+      "destacar": "paid_social"
+    },
+    {
+      "tipo": "embudo",
+      "titulo": "En número de personas, la mayor pérdida ocurre antes del registro",
+      "subtitulo": "Leads que llegan a cada etapa, todos los canales",
+      "query": "07_funnel_total",
+      "columnas": [
+        {
+          "column": "leads",
+          "texto": "Leads"
+        },
+        {
+          "column": "signups",
+          "texto": "Registros"
+        },
+        {
+          "column": "activated",
+          "texto": "Activados"
+        },
+        {
+          "column": "paid",
+          "texto": "Pagos"
+        }
+      ]
+    },
+    {
+      "tipo": "calor",
+      "titulo": "La retención inicial es alta, con cohortes pequeñas",
+      "subtitulo": "Clientes activos por cohorte de pago; s/d si la ventana no está completa",
+      "query": "04_cohorts",
+      "fila": "cohort",
+      "format": "pct",
+      "columnas": [
+        {
+          "column": "retention_m1",
+          "texto": "30 días"
+        },
+        {
+          "column": "retention_m2",
+          "texto": "60 días"
+        },
+        {
+          "column": "retention_m3",
+          "texto": "90 días"
+        }
+      ]
+    },
+    {
+      "tipo": "tabla",
+      "titulo": "Economía por canal",
+      "subtitulo": "Todo el periodo",
+      "query": "02_unit_economics",
+      "columnas": [
+        {
+          "column": "channel",
+          "texto": "Canal"
+        },
+        {
+          "column": "spend",
+          "texto": "Gasto",
+          "format": "usd"
+        },
+        {
+          "column": "new_customers",
+          "texto": "Clientes",
+          "format": "int"
+        },
+        {
+          "column": "cac",
+          "texto": "CAC",
+          "format": "usd"
+        },
+        {
+          "column": "arpa",
+          "texto": "ARPA",
+          "format": "usd"
+        },
+        {
+          "column": "monthly_churn",
+          "texto": "Churn mensual",
+          "format": "pct"
+        },
+        {
+          "column": "ltv",
+          "texto": "LTV",
+          "format": "usd"
+        },
+        {
+          "column": "payback_months",
+          "texto": "Payback",
+          "format": "months"
+        },
+        {
+          "column": "ltv_cac",
+          "texto": "LTV/CAC",
+          "format": "ratio"
+        }
+      ]
+    }
+  ]
+}

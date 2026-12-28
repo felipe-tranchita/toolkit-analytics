@@ -1,4 +1,7 @@
--- Embudo por canal, con las ventanas de activación y pago de metricas.json
+-- Pregunta: ¿Dónde se pierde más en el embudo de cada canal?
+-- Grano: una fila por canal
+-- Nota: Embudo por canal, con las ventanas de activación y pago de metricas.json
+
 WITH w AS (
   SELECT (SELECT value FROM params WHERE name = 'ventana_activacion_dias') AS act,
          (SELECT value FROM params WHERE name = 'ventana_pago_dias') AS pay

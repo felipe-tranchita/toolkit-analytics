@@ -1,0 +1,151 @@
+{
+  "titulo": "Primera respuesta en Soporte: la caída del Q3 está en Facturación",
+  "resumen": "El cumplimiento de Facturación pasó de {a} a {b} entre trimestres, mientras sus tickets por día hábil subieron de {v1} a {v2} con los mismos agentes. En los otros equipos el cambio es mucho menor.",
+  "evidencia": {
+    "a": {
+      "query": "03_equipo_periodo",
+      "column": "sla_rate",
+      "format": "pct",
+      "where": {
+        "team": "Facturación",
+        "period": "abr-jun"
+      }
+    },
+    "b": {
+      "query": "03_equipo_periodo",
+      "column": "sla_rate",
+      "format": "pct",
+      "where": {
+        "team": "Facturación",
+        "period": "jul-sep"
+      }
+    },
+    "v1": {
+      "query": "03_equipo_periodo",
+      "column": "tickets_day",
+      "format": "num",
+      "where": {
+        "team": "Facturación",
+        "period": "abr-jun"
+      }
+    },
+    "v2": {
+      "query": "03_equipo_periodo",
+      "column": "tickets_day",
+      "format": "num",
+      "where": {
+        "team": "Facturación",
+        "period": "jul-sep"
+      }
+    }
+  },
+  "hallazgos": [
+    {
+      "id": "H-A",
+      "titulo": "El cumplimiento de Facturación cambió {d} entre trimestres",
+      "texto": "La primera respuesta a tiempo pasó de {a} a {b} (IC de confianza de la diferencia: {lo} a {hi}; {p}).",
+      "evidencia": {
+        "a": {
+          "query": "03_equipo_periodo",
+          "column": "sla_rate",
+          "format": "pct",
+          "where": {
+            "team": "Facturación",
+            "period": "abr-jun"
+          }
+        },
+        "b": {
+          "query": "03_equipo_periodo",
+          "column": "sla_rate",
+          "format": "pct",
+          "where": {
+            "team": "Facturación",
+            "period": "jul-sep"
+          }
+        },
+        "d": {
+          "query": "estadistica",
+          "column": "diff",
+          "format": "pp",
+          "where": {
+            "id": "sla_facturacion"
+          }
+        },
+        "lo": {
+          "query": "estadistica",
+          "column": "ci_low",
+          "format": "pp",
+          "where": {
+            "id": "sla_facturacion"
+          }
+        },
+        "hi": {
+          "query": "estadistica",
+          "column": "ci_high",
+          "format": "pp",
+          "where": {
+            "id": "sla_facturacion"
+          }
+        },
+        "p": {
+          "query": "estadistica",
+          "column": "p_value",
+          "format": "pvalue",
+          "where": {
+            "id": "sla_facturacion"
+          }
+        }
+      },
+      "confianza": "alta",
+      "limitacion": "El volumen subió al mismo tiempo, pero no se descarta otra causa, como un cambio de turnos o de tipo de caso."
+    },
+    {
+      "id": "H-B",
+      "titulo": "La satisfacción general bajó a {c2}",
+      "texto": "El CSAT de todos los equipos pasó de {c1} a {c2}. Solo responde {r} de los clientes.",
+      "evidencia": {
+        "c1": {
+          "query": "01_periodos",
+          "column": "csat_rate",
+          "format": "pct",
+          "where": {
+            "period": "abr-jun"
+          }
+        },
+        "c2": {
+          "query": "01_periodos",
+          "column": "csat_rate",
+          "format": "pct",
+          "where": {
+            "period": "jul-sep"
+          }
+        },
+        "r": {
+          "query": "01_periodos",
+          "column": "survey_rate",
+          "format": "pct",
+          "where": {
+            "period": "jul-sep"
+          }
+        }
+      },
+      "confianza": "media",
+      "limitacion": "Quien responde la encuesta puede no representar a todos los clientes."
+    }
+  ],
+  "recomendaciones": [
+    {
+      "texto": "Dimensionar Facturación con el volumen del Q3 antes de contratar."
+    },
+    {
+      "texto": "Revisar qué motivos de contacto crecieron en Facturación desde julio y cuáles se pueden evitar."
+    }
+  ],
+  "supuestos": [
+    "Los agentes por equipo no cambiaron en el periodo."
+  ],
+  "limitaciones": [
+    "Datos sintéticos: sirven para mostrar el método, no describen a ninguna empresa.",
+    "No hay hora de creación: no se puede ver si el problema ocurre en ciertas franjas."
+  ]
+}

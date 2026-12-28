@@ -26,6 +26,36 @@ Fuentes: code.claude.com/docs (plugins/manifest-reference, plugins/components, p
 | D13 | Los hallazgos no llevan cifras escritas: usan marcadores que se resuelven contra los resultados. | Evita cifras inventadas o desactualizadas. |
 | D14 | Gráficas en SVG generado por Python, sin librerías ni red. | Tablero autocontenido. |
 
+## 2026-12-28. SPEC 1.2, fase A
+
+| # | Decisión | Por qué |
+|---|---|---|
+| D15 | Cuatro roles como rutas de un mismo plugin, no un plugin por rol. | Los roles comparten tareas y un caso puede cruzarlos. |
+| D16 | `caso.json` guarda rutas y entrevista; cada compuerta aprueba la unión de archivos de sus rutas. | Encadenar roles sin duplicar compuertas. |
+| D17 | G1 se bloquea si falta un campo; «no lo sé» es válido y aparece como supuesto en brief, tablero y ficha. | Datos completos sin frenar a quien no tiene todas las respuestas. |
+| D18 | Una plantilla con `[COMPLETAR]` no se puede aprobar. | Evita aprobar documentos vacíos. |
+| D19 | La revisión guarda la huella de lo revisado y G3 la exige. | Antes se podía cambiar un hallazgo después de la revisión y aprobar G3 sin repetirla. |
+| D20 | La conciliación automática se limita al embudo y avisa en los demás casos. | Con otros datos la revisión fallaba al buscar `leads.csv`. |
+| D21 | `data-engineer` usa `sonnet`, `storyteller` usa `haiku`; `analyst` y `reviewer` heredan el modelo de la sesión. | Ahorro en tareas mecánicas, sin bajar el razonamiento donde se decide. |
+| D22 | Repositorio privado en GitHub; el correo de los commits es el privado de GitHub. | Privado hasta revisar, y sin exponer datos personales. |
+
+## 2026-12-28. SPEC 1.2, fases B a F
+
+| # | Decisión | Por qué |
+|---|---|---|
+| D23 | `routes.py` es la única fuente de rutas, compuertas, formatos y responsables; `tk next` da un solo paso. | Que la orquestación no dependa de la memoria del modelo ni se repita en varios skills. |
+| D24 | Un responsable por archivo, comprobado contra agents y skills. | Evita solapamientos. |
+| D25 | Un solo `tk run`; `tk review` repite el plan en memoria y compara. | Detecta resultados que ya no corresponden al plan. |
+| D26 | Tablero y pruebas de datos declarativos (`tablero.json`, `calidad.json`). Reemplaza a D20. | El tablero anterior solo servía para el embudo. |
+| D27 | Análisis declarados antes de ver resultados, corrección de Holm y validación contra una referencia simple (`apto`). | Reduce hallazgos por azar. |
+| D28 | Los márgenes de `apto` se ajustaron midiendo ruido puro. | La primera versión aceptaba 30 % de los pronósticos y 15 % de los segmentos sin patrón real; ahora, 5 % y 0 %. |
+| D29 | Una sola `historia.json` para one pager, presentación y mensaje. | Los tres formatos no pueden contradecirse. |
+| D30 | Skills de dominio sin archivos propios. | Aportan definiciones y trampas sin duplicar `metrics` ni `statistics`. |
+| D31 | `tk extract` copia a `datos/raw` tras G1 y confirmación; las credenciales quedan en la herramienta de la fuente. | Resultado repetible y nada sensible en el repositorio. |
+| D32 | Los diagramas se dibujan con `tk render`; no existe `tk diagram`. Los datos semánticos van en `modelo_semantico.json`. | Un comando menos y sin choque con el `modelo.json` de Data Engineer. |
+| D33 | `storyteller` y `bi-developer` usan `sonnet`; corrige D21. | Redactan y diseñan, no es una tarea mecánica. |
+| D34 | Sin PowerPoint por ahora. | Exige una dependencia; el HTML se imprime a PDF. |
+
 ## Abiertas
 
-Nombre de usuario y visibilidad en GitHub, idioma de la documentación pública y licencia (SPEC §11).
+Paso a público, idioma de la documentación pública y licencia (SPEC 1.2, sección 15).
