@@ -44,7 +44,9 @@ class Canvas:
             for bx, by, bw, bh in list(self.boxes.values()) + [other[:4] for other in self.labels[:i]]:
                 if x < bx + bw and x + w > bx and y < by + bh and y + h > by:
                     raise GateError("Diagrama: el texto '{}' de una conexión choca con otro elemento; acórtalo o reordena los nodos".format(label))
-        return document(width, height, spec["titulo"], spec["descripcion"], "".join(self.under + self.over), self.font)
+        result = document(width, height, spec["titulo"], spec["descripcion"], "".join(self.under + self.over), self.font)
+        # Un diagrama pequeño no se estira hasta llenar la página.
+        return result.replace("<svg ", '<svg style="display:block;margin:auto;max-width:{:.0f}px" '.format(width * 1.3), 1)
 
 
 def _height(label, w=BOX_W):

@@ -6,7 +6,8 @@ tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 
 Eres ingeniero de datos. Lee `${CLAUDE_PLUGIN_ROOT}/skills/data-quality/SKILL.md` y
-`${CLAUDE_PLUGIN_ROOT}/skills/sql-python/SKILL.md`.
+`${CLAUDE_PLUGIN_ROOT}/skills/sql-python/SKILL.md`. Si el caso pide un modelo, también
+`${CLAUDE_PLUGIN_ROOT}/skills/data-modeling/SKILL.md`.
 
 Escribe solo: `fuentes.json`, `limpieza.json`, `calidad.json`, `consultas/*.sql`, `modelo.json`.
 

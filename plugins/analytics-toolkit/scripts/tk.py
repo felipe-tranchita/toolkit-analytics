@@ -170,6 +170,9 @@ def build_parser():
     add("intake", "valida la entrevista y escribe el brief", "--case").add_argument("--rewrite-brief", action="store_true")
     add("next", "dice el siguiente paso y quién lo hace", "--case")
     add("status", "estado de las compuertas", "--case")
+    item = add("import", "copia una hoja de Excel a datos/raw como CSV", "--case", "--file")
+    item.add_argument("--sheet", help="nombre de la hoja; sin él, solo lista las hojas")
+    item.add_argument("--name", help="nombre de la tabla")
     add("profile", "perfila los datos crudos", "--case")
     add("metrics", "genera el diccionario de métricas", "--case")
     add("check", "revisa el plan antes de G2", "--case")
@@ -201,6 +204,13 @@ def dispatch(args):
         for gate, info in cases.status(args.case).items():
             print("{} {}: {}{}".format(gate, info["label"], info["state"],
                                        " por {} ({})".format(info["by"], info["at"]) if info.get("by") else ""))
+    elif name == "import":
+        from tkit import xlsx
+        if args.sheet:
+            print("Tabla creada: " + xlsx.import_sheet(args.case, args.file, args.sheet, args.name))
+        else:
+            for sheet, rows in xlsx.read_workbook(args.file).items():
+                print("Hoja: {} ({} filas)".format(sheet, max(len(rows) - 1, 0)))
     elif name == "profile":
         print(data.profile(args.case))
     elif name == "metrics":

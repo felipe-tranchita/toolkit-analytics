@@ -27,6 +27,10 @@ de guías o libros), *convención propia* (decisión del toolkit, se ajusta con 
 | `skills/metrics` | Ficha con definición, submétricas y fórmula | KPI Institute, *The KPI Dictionary*, vol. 1, p. 8 y 9 | Práctica profesional |
 | `skills/statistics` | Tamaño del efecto e intervalo, no solo el valor p | OpenIntro Statistics; corrección de Holm para varias pruebas | Estándar |
 | `skills/dashboard` | Mostrar fuente y tratamiento de los datos | Dashboard Design Patterns, lineamientos | Práctica profesional |
+| `skills/data-modeling` | Grano primero, hechos y dimensiones, historia por versión | [Kimball Group](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/) | Práctica profesional |
+| `skills/data-modeling` | Carga repetible sin duplicar | Diseño del toolkit | Convención propia |
+| `skills/bi-delivery` | Ficha de métrica recurrente: sentido, umbral, contrapeso | KPI Institute, *The KPI Dictionary*, muestra pública; HubSpot, auditoría de KPI | Práctica profesional |
+| `skills/bi-delivery` | Aceptación con tres cifras; escala de herramientas internas | Diseño del toolkit | Convención propia |
 | `skills/visual-design` | Contraste 4,5:1 y 3:1; nada depende solo del color | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) | Estándar |
 | `skills/visual-design` | Gráfica según lo que se quiere mostrar | [FT Visual Vocabulary](https://github.com/Financial-Times/chart-doctor/blob/main/visual-vocabulary/README.md) | Práctica profesional |
 | `skills/visual-design` | Patrón F como alerta | [Nielsen Norman Group](https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content/) | Estudio |

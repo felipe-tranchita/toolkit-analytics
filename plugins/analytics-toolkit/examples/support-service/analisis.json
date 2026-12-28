@@ -1,0 +1,17 @@
+{
+  "analisis": [
+    {
+      "id": "sla_facturacion",
+      "pregunta": "¿Cambió el cumplimiento de Facturación entre trimestres?",
+      "type": "proportions",
+      "query": "04_facturacion",
+      "group_column": "period",
+      "groups": [
+        "abr-jun",
+        "jul-sep"
+      ],
+      "success": "within_sla",
+      "total": "answered"
+    }
+  ]
+}

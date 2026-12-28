@@ -1,0 +1,19 @@
+{
+  "tables": {
+    "tickets": {
+      "normalize": {
+        "team_id": {
+          "Facturación": "facturacion",
+          "TECNICO": "tecnico",
+          "cuentas ": "cuentas"
+        },
+        "first_response_min": {
+          "-1": ""
+        }
+      },
+      "dedupe_on": [
+        "ticket_id"
+      ]
+    }
+  }
+}

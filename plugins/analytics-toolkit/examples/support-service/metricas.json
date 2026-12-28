@@ -1,0 +1,131 @@
+{
+  "dataset_note": "Datos sintéticos generados con semilla 11. No representan a ninguna empresa.",
+  "fuentes": [
+    "tickets.csv: un registro por ticket",
+    "teams.csv: equipos y agentes"
+  ],
+  "parametros": {
+    "sla_minutos": 60,
+    "meta_sla": 0.8
+  },
+  "dimensiones": [
+    "month",
+    "period",
+    "team",
+    "channel",
+    "agents"
+  ],
+  "metricas": [
+    {
+      "id": "volumen",
+      "nombre": "Tickets",
+      "definicion": "Tickets únicos creados en el periodo",
+      "formula": "COUNT(ticket_id)",
+      "grano": "ticket",
+      "unidad": "int",
+      "dueno": "Soporte",
+      "columns": [
+        "tickets",
+        "tickets_day",
+        "within_sla",
+        "answered"
+      ],
+      "sentido": "rango",
+      "umbral": "Capacidad planificada del equipo",
+      "frecuencia": "Semanal",
+      "fuente": "tickets",
+      "contrapeso": "Cumplimiento",
+      "tipo": "anticipa"
+    },
+    {
+      "id": "sla",
+      "nombre": "Cumplimiento de primera respuesta",
+      "definicion": "Tickets con primera respuesta dentro del límite, sobre tickets con respuesta registrada",
+      "formula": "within_sla / answered",
+      "grano": "ticket",
+      "unidad": "pct",
+      "dueno": "Soporte",
+      "columns": [
+        "sla_rate"
+      ],
+      "sentido": "sube",
+      "umbral": "Meta acordada con el negocio",
+      "frecuencia": "Semanal",
+      "fuente": "tickets",
+      "contrapeso": "CSAT: responder rápido sin resolver no sirve",
+      "tipo": "anticipa"
+    },
+    {
+      "id": "resolucion",
+      "nombre": "Horas de resolución, mediana",
+      "definicion": "La mitad de los tickets se resuelve en este tiempo o menos",
+      "formula": "MEDIAN(resolution_hours)",
+      "grano": "ticket",
+      "unidad": "num",
+      "dueno": "Soporte",
+      "columns": [
+        "median_hours"
+      ],
+      "sentido": "baja",
+      "umbral": "Sin umbral acordado",
+      "frecuencia": "Semanal",
+      "fuente": "tickets",
+      "contrapeso": "Reapertura",
+      "tipo": "confirma"
+    },
+    {
+      "id": "reapertura",
+      "nombre": "Reapertura",
+      "definicion": "Tickets reabiertos sobre tickets",
+      "formula": "reopened / tickets",
+      "grano": "ticket",
+      "unidad": "pct",
+      "dueno": "Calidad",
+      "columns": [
+        "reopen_rate"
+      ],
+      "sentido": "baja",
+      "umbral": "Sin umbral acordado",
+      "frecuencia": "Semanal",
+      "fuente": "tickets",
+      "contrapeso": "Horas de resolución",
+      "tipo": "confirma"
+    },
+    {
+      "id": "csat",
+      "nombre": "CSAT",
+      "definicion": "Encuestas con nota 4 o 5 sobre encuestas respondidas",
+      "formula": "notas altas / respuestas",
+      "grano": "ticket",
+      "unidad": "pct",
+      "dueno": "Calidad",
+      "columns": [
+        "csat_rate"
+      ],
+      "sentido": "sube",
+      "umbral": "Sin umbral acordado",
+      "frecuencia": "Semanal",
+      "fuente": "tickets",
+      "contrapeso": "Tasa de respuesta de la encuesta",
+      "tipo": "confirma"
+    },
+    {
+      "id": "respuesta_csat",
+      "nombre": "Respuesta de la encuesta",
+      "definicion": "Encuestas respondidas sobre tickets",
+      "formula": "respuestas / tickets",
+      "grano": "ticket",
+      "unidad": "pct",
+      "dueno": "Calidad",
+      "columns": [
+        "survey_rate"
+      ],
+      "sentido": "sube",
+      "umbral": "Sin umbral acordado",
+      "frecuencia": "Semanal",
+      "fuente": "tickets",
+      "contrapeso": "CSAT",
+      "tipo": "anticipa"
+    }
+  ]
+}

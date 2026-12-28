@@ -1,0 +1,142 @@
+{
+  "pruebas": [
+    {
+      "id": "hecho_venta_llave_unica",
+      "tipo": "unico",
+      "tabla": "hecho_venta",
+      "columnas": [
+        "venta_id"
+      ]
+    },
+    {
+      "id": "hecho_venta_llave_sin_vacios",
+      "tipo": "no_nulo",
+      "tabla": "hecho_venta",
+      "columnas": [
+        "venta_id"
+      ]
+    },
+    {
+      "id": "dim_cliente_llave_unica",
+      "tipo": "unico",
+      "tabla": "dim_cliente",
+      "columnas": [
+        "cliente_version"
+      ]
+    },
+    {
+      "id": "dim_cliente_llave_sin_vacios",
+      "tipo": "no_nulo",
+      "tabla": "dim_cliente",
+      "columnas": [
+        "cliente_version"
+      ]
+    },
+    {
+      "id": "dim_producto_llave_unica",
+      "tipo": "unico",
+      "tabla": "dim_producto",
+      "columnas": [
+        "producto_id"
+      ]
+    },
+    {
+      "id": "dim_producto_llave_sin_vacios",
+      "tipo": "no_nulo",
+      "tabla": "dim_producto",
+      "columnas": [
+        "producto_id"
+      ]
+    },
+    {
+      "id": "dim_fecha_llave_unica",
+      "tipo": "unico",
+      "tabla": "dim_fecha",
+      "columnas": [
+        "fecha"
+      ]
+    },
+    {
+      "id": "dim_fecha_llave_sin_vacios",
+      "tipo": "no_nulo",
+      "tabla": "dim_fecha",
+      "columnas": [
+        "fecha"
+      ]
+    },
+    {
+      "id": "venta_con_cliente",
+      "tipo": "referencia",
+      "tabla": "hecho_venta",
+      "columna": "cliente_version",
+      "a_tabla": "dim_cliente",
+      "a_columna": "cliente_version"
+    },
+    {
+      "id": "venta_con_producto",
+      "tipo": "referencia",
+      "tabla": "hecho_venta",
+      "columna": "producto_id",
+      "a_tabla": "dim_producto",
+      "a_columna": "producto_id"
+    },
+    {
+      "id": "venta_con_fecha",
+      "tipo": "referencia",
+      "tabla": "hecho_venta",
+      "columna": "fecha",
+      "a_tabla": "dim_fecha",
+      "a_columna": "fecha"
+    },
+    {
+      "id": "estado_valido",
+      "tipo": "valores",
+      "tabla": "hecho_venta",
+      "columna": "estado",
+      "permitidos": [
+        "entregado",
+        "cancelado"
+      ]
+    },
+    {
+      "id": "unidades_positivas",
+      "tipo": "rango",
+      "tabla": "hecho_venta",
+      "columna": "unidades",
+      "minimo": 1
+    },
+    {
+      "id": "venta_cuadra_con_fuente",
+      "tipo": "suma_igual",
+      "tabla": "hecho_venta",
+      "columna": "venta_usd",
+      "a_tabla": "order_items",
+      "a_columna": "amount_usd"
+    },
+    {
+      "id": "unidades_cuadran_con_fuente",
+      "tipo": "suma_igual",
+      "tabla": "hecho_venta",
+      "columna": "unidades",
+      "a_tabla": "order_items",
+      "a_columna": "units"
+    },
+    {
+      "id": "productos_con_ficha",
+      "tipo": "referencia",
+      "tabla": "order_items",
+      "columna": "product_id",
+      "a_tabla": "products",
+      "a_columna": "product_id",
+      "gravedad": "aviso"
+    },
+    {
+      "id": "pedidos_recientes",
+      "tipo": "frescura",
+      "tabla": "orders",
+      "columna": "order_date",
+      "fecha_corte": "2026-09-30",
+      "dias_max": 3
+    }
+  ]
+}

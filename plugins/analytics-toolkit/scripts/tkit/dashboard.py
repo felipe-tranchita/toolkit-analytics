@@ -47,10 +47,12 @@ def _kpi(case, block):
     if block.get("comparar"):
         other = cell(case, dict(block, **block["comparar"]))
         if value is not None and other:
-            change, better = value / other - 1, block.get("sentido")
+            # Una tasa cambia en puntos porcentuales; el resto, en porcentaje.
+            points = kind == "pct"
+            change, better = (value - other if points else value / other - 1), block.get("sentido")
             tone = "" if better not in ("sube", "baja") or change == 0 else "bueno" if (change > 0) == (better == "sube") else "malo"
             extra = '<div class="{}">{} {} frente a {} ({})</div>'.format(
-                tone, "▲" if change > 0 else "▼" if change < 0 else "=", fmt(abs(change), "pct"), esc(block["comparar"]["texto"]), fmt(other, kind))
+                tone, "▲" if change > 0 else "▼" if change < 0 else "=", fmt(abs(change), "pp" if points else "pct"), esc(block["comparar"]["texto"]), fmt(other, kind))
     return '<div class="card"><h3>{}</h3><div class="big">{}</div>{}<p class="sub">{}</p></div>'.format(
         esc(block["titulo"]), esc(fmt(value, kind)), extra, esc(block["subtitulo"]))
 

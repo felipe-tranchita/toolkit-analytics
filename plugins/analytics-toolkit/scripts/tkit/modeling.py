@@ -2,6 +2,7 @@
 import os
 
 from .case import GateError, find, read_json, write_text
+from .evidence import fmt
 from .sql import NAME, load_result
 from .theme import esc, table
 
@@ -40,6 +41,8 @@ def model_problems(case, model):
             found.append("{}: tipo hecho o dimension, e historia {}".format(label, ", ".join(HISTORY)))
         elif item["tipo"] == "dimension" and item["historia"] == "no aplica":
             found.append(label + ": una dimensión decide si 'sobrescribe' o 'versiona' su historia")
+        if item.get("historia") == "versiona" and not {"valido_desde", "valido_hasta"} <= columns:
+            found.append(label + ": al versionar necesita 'valido_desde', 'valido_hasta' y una llave por versión")
         found += ["{}: la llave '{}' no está en sus columnas".format(label, k) for k in item.get("llave", []) if k not in columns]
         found += ["{}: tipo de columna desconocido en '{}'".format(label, c.get("nombre")) for c in item.get("columnas", []) if c.get("tipo") not in TYPES]
         if item.get("consulta") and item["consulta"] not in queries:
@@ -70,18 +73,11 @@ def model_ddl(model):
     keys = {l["de"]: l["a"] for l in model.get("relaciones", [])}
     for item in sorted(model["tablas"], key=lambda t: t["tipo"] == "hecho"):
         lines = ["  {} {}{}".format(c["nombre"], TYPES[c["tipo"]], " NOT NULL" if c["nombre"] in item["llave"] else "") for c in item["columnas"]]
-        if item["historia"] == "versiona":
-            present = {c["nombre"] for c in item["columnas"]}
-            lines += ["  {} DATE".format(c) for c in ("valido_desde", "valido_hasta") if c not in present]
-        # Con historia versionada la llave de negocio se repite: necesita la fecha de inicio.
-        key = item["llave"] + (["valido_desde"] if item["historia"] == "versiona" and "valido_desde" not in item["llave"] else [])
-        lines.append("  PRIMARY KEY ({})".format(", ".join(key)))
+        lines.append("  PRIMARY KEY ({})".format(", ".join(item["llave"])))
         for source, target in keys.items():
             if source.split(".")[0] == item["nombre"]:
                 name, column = target.split(".")
-                versioned = next(t for t in model["tablas"] if t["nombre"] == name)["historia"] == "versiona"
-                if not versioned:
-                    lines.append("  FOREIGN KEY ({}) REFERENCES {} ({})".format(source.split(".")[1], name, column))
+                lines.append("  FOREIGN KEY ({}) REFERENCES {} ({})".format(source.split(".")[1], name, column))
         out.append("\n-- Grano: {}\nCREATE TABLE {} (\n{}\n);".format(item["grano"], item["nombre"], ",\n".join(lines)))
     return "\n".join(out) + "\n"
 
@@ -106,7 +102,7 @@ def model_document(case, brand):
     for item in model["tablas"]:
         rows = len(load_result(case, item["consulta"]))
         out.append("<h2>{}</h2><p class='sub'>{}. Grano: {}. Llave: {}. Historia: {}. {} filas construidas.</p>".format(
-            esc(item["nombre"]), esc(item["tipo"].capitalize()), esc(item["grano"]), esc(", ".join(item["llave"])), esc(item["historia"]), rows))
+            esc(item["nombre"]), "Hecho" if item["tipo"] == "hecho" else "Dimensión", esc(item["grano"]), esc(", ".join(item["llave"])), esc(item["historia"]), fmt(rows, "int")))
         out.append(table(["Columna", "Tipo", "Descripción"], [[c["nombre"], c["tipo"], c.get("descripcion", "")] for c in item["columnas"]], "text"))
     flow = model["pipeline"]
     out.append("<h2>Carga</h2>" + table(["Tema", "Decisión"], [["Frecuencia", flow["frecuencia"]], ["Incremental por", flow["incremental_por"]],
@@ -153,5 +149,5 @@ def semantic_document(case, brand):
         out += ["<h2>Jerarquías</h2>", table(["Jerarquía", "Niveles", "Cómo se construye"], [[j["nombre"], " › ".join(j["niveles"]), how["jerarquia"]] for j in model["jerarquias"]], "text")]
     refresh = model["actualizacion"]
     out += ["<h2>Permisos y actualización</h2>", table(["Rol", "Alcance", "Cómo se construye"], [[p["rol"], p["alcance"], how["permiso"]] for p in model["permisos"]], "text"),
-            "<p>Actualización: {}. Responsable: {}.</p>".format(esc(refresh["frecuencia"]), esc(refresh["responsable"]))]
+            "<p>Actualización: {}. Responsable: {}.</p>".format(esc(refresh["frecuencia"].rstrip(".")), esc(refresh["responsable"]))]
     return out

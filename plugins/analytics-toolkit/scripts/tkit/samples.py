@@ -85,4 +85,68 @@ def growth_funnel(out_dir, seed=42):
     return {"leads.csv": len(leads), "spend.csv": len(spend)}
 
 
-GENERATORS = {"growth-funnel": growth_funnel}
+def orders_model(out_dir, seed=7):
+    """Ventas de una tienda: líneas de pedido, productos y clientes que cambian de segmento."""
+    rng, start = random.Random(seed), datetime.date(2026, 1, 1)
+    products = [{"product_id": "P{:02d}".format(i), "product_name": "Producto {:02d}".format(i), "category": rng.choice(("hogar", "oficina", "aseo")),
+                 "list_price_usd": rng.randint(4, 60)} for i in range(1, 25)]
+    customers = []
+    for i in range(1, 161):
+        row = {"customer_id": "C{:03d}".format(i), "city": rng.choice(("Norte", "Centro", "Sur")), "segment": "nuevo", "updated_date": "2025-12-01"}
+        customers.append(row)
+        if rng.random() < 0.35:
+            change = start + datetime.timedelta(days=rng.randint(30, 200))
+            customers.append(dict(row, segment="frecuente", updated_date=change.isoformat()))
+    orders, items = [], []
+    for i in range(1, 901):
+        day = start + datetime.timedelta(days=rng.randint(0, 272))
+        orders.append({"order_id": "O{:04d}".format(i), "order_date": day.isoformat(), "customer_id": "C{:03d}".format(rng.randint(1, 160)),
+                       "status": "cancelado" if rng.random() < 0.06 else "entregado"})
+        for line in range(1, rng.randint(1, 4) + 1):
+            product, units = rng.choice(products), rng.randint(1, 6)
+            items.append({"order_id": "O{:04d}".format(i), "line": line, "product_id": product["product_id"], "units": units,
+                          "amount_usd": units * product["list_price_usd"]})
+    # Defectos: variantes de estado, líneas repetidas y un producto sin ficha.
+    for row in orders:
+        if rng.random() < 0.03:
+            row["status"] = "Entregado" if row["status"] == "entregado" else "Cancelado"
+    for row in rng.sample(items, 12):
+        row["product_id"] = "P99"
+    items += [dict(r) for r in rng.sample(items, 15)]
+    tables = {"products": products, "customers": customers, "orders": orders, "order_items": items}
+    for name, rows in tables.items():
+        write_csv(os.path.join(out_dir, name + ".csv"), list(rows[0]), rows)
+    return {n + ".csv": len(r) for n, r in tables.items()}
+
+
+def support_service(out_dir, seed=11):
+    """Tickets de soporte, abril a septiembre de 2026. Facturación recibe más casos desde julio sin más agentes."""
+    rng, day, tickets = random.Random(seed), datetime.date(2026, 4, 1), []
+    teams = {"facturacion": ("Facturación", 7, 6), "tecnico": ("Técnico", 11, 10), "cuentas": ("Cuentas", 5, 5)}
+    while day <= datetime.date(2026, 9, 30):
+        if day.weekday() < 5:
+            for team, (_, volume, _) in teams.items():
+                strained = team == "facturacion" and day.month >= 7
+                for _ in range(max(0, int(round(rng.gauss(volume * (1.6 if strained else 1), 2))))):
+                    minutes = rng.lognormvariate(4.13 if strained else 3.5, 0.6)
+                    channel = rng.choices(("chat", "correo", "telefono"), (5, 3, 2))[0]
+                    late = minutes > 60
+                    tickets.append({"ticket_id": "T{:05d}".format(len(tickets) + 1), "created_date": day.isoformat(), "team_id": team, "channel": channel,
+                                    "first_response_min": int(minutes * (1.15 if channel == "correo" else 1)), "resolution_hours": round(rng.lognormvariate(2.2 if late else 1.8, 0.7), 1),
+                                    "reopened": int(rng.random() < (0.13 if late else 0.07)),
+                                    "csat": rng.choices((1, 2, 3, 4, 5), (3, 3, 4, 5, 3) if late else (1, 1, 2, 6, 6))[0] if rng.random() < 0.4 else ""})
+        day += datetime.timedelta(days=1)
+    # Defectos: equipo mal escrito, respuesta sin registrar y filas repetidas.
+    for row in tickets:
+        if rng.random() < 0.02:
+            row["team_id"] = {"facturacion": "Facturación", "tecnico": "TECNICO", "cuentas": "cuentas "}[row["team_id"]]
+        if rng.random() < 0.01:
+            row["first_response_min"] = -1
+    tickets += [dict(r) for r in rng.sample(tickets, 20)]
+    write_csv(os.path.join(out_dir, "tickets.csv"), list(tickets[0]), tickets)
+    rows = [{"team_id": k, "team_name": n, "agents": a} for k, (n, _, a) in teams.items()]
+    write_csv(os.path.join(out_dir, "teams.csv"), ["team_id", "team_name", "agents"], rows)
+    return {"tickets.csv": len(tickets), "teams.csv": len(rows)}
+
+
+GENERATORS = {"growth-funnel": growth_funnel, "orders-model": orders_model, "support-service": support_service}

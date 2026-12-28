@@ -1,0 +1,56 @@
+{
+  "herramienta": "power_bi",
+  "entidades": [
+    {
+      "nombre": "tickets",
+      "tabla": "tickets",
+      "grano": "ticket",
+      "llave": "ticket_id"
+    },
+    {
+      "nombre": "equipos",
+      "tabla": "teams",
+      "grano": "equipo",
+      "llave": "team_id"
+    }
+  ],
+  "relaciones": [
+    {
+      "de": "tickets.team_id",
+      "a": "equipos.team_id",
+      "cardinalidad": "muchos_a_uno"
+    }
+  ],
+  "metricas": [
+    "volumen",
+    "sla",
+    "resolucion",
+    "reapertura",
+    "csat",
+    "respuesta_csat"
+  ],
+  "jerarquias": [
+    {
+      "nombre": "Calendario",
+      "niveles": [
+        "Trimestre",
+        "Mes",
+        "Día"
+      ]
+    }
+  ],
+  "permisos": [
+    {
+      "rol": "Líder de equipo",
+      "alcance": "Solo los tickets de su equipo"
+    },
+    {
+      "rol": "Dirección de Soporte",
+      "alcance": "Todos los equipos"
+    }
+  ],
+  "actualizacion": {
+    "frecuencia": "Diaria, antes de las 7 a. m.",
+    "responsable": "Equipo de BI"
+  }
+}

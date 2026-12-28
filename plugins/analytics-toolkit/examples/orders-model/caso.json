@@ -1,0 +1,27 @@
+{
+  "rutas": [
+    "data-engineer"
+  ],
+  "entrevista": {
+    "permisos": "Datos sintéticos, uso libre",
+    "sensibilidad": "Sin datos personales",
+    "fecha": "No lo sé: se asume antes del próximo ciclo de reportes",
+    "decision": "Aprobar el modelo de ventas que reemplaza las hojas de cálculo",
+    "decide": "Dirección de Operaciones",
+    "pregunta": "¿Con qué tablas se puede medir la venta por producto, ciudad y segmento sin que los totales cambien entre reportes?",
+    "audiencia": "Equipo de datos y Finanzas",
+    "formatos": [
+      "documento",
+      "excel"
+    ],
+    "periodo": "Pedidos de 2026-01-01 a 2026-09-30",
+    "poblacion": "Todas las líneas de pedido, con su estado",
+    "fuentes": [
+      "orders.csv",
+      "order_items.csv",
+      "customers.csv",
+      "products.csv"
+    ],
+    "criterio_exito": "La venta del modelo coincide con la fuente y cada tabla tiene llave única"
+  }
+}
