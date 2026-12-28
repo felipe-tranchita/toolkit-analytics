@@ -1,0 +1,28 @@
+{
+  "tablas": [
+    {
+      "nombre": "[COMPLETAR]",
+      "tipo": "hecho",
+      "consulta": "[COMPLETAR]",
+      "grano": "[COMPLETAR]",
+      "llave": [
+        "[COMPLETAR]"
+      ],
+      "historia": "no aplica",
+      "columnas": [
+        {
+          "nombre": "[COMPLETAR]",
+          "tipo": "texto",
+          "descripcion": "[COMPLETAR]"
+        }
+      ]
+    }
+  ],
+  "relaciones": [],
+  "pipeline": {
+    "frecuencia": "[COMPLETAR]",
+    "incremental_por": "[COMPLETAR]",
+    "reproceso": "[COMPLETAR]",
+    "responsable": "[COMPLETAR]"
+  }
+}

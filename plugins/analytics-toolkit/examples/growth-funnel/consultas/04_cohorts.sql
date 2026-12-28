@@ -1,4 +1,7 @@
--- Retención de clientes por cohorte de mes de pago; NULL si la ventana no está completa
+-- Pregunta: ¿Se mantienen los clientes de cada cohorte?
+-- Grano: una fila por mes de pago
+-- Nota: Retención de clientes por cohorte de mes de pago; NULL si la ventana no está completa
+
 WITH c AS (
   SELECT substr(paid_date, 1, 7) AS cohort, paid_date, churned_date
   FROM leads

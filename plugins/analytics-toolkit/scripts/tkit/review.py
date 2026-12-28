@@ -1,190 +1,16 @@
-"""Revisión determinista antes de G3: definiciones, cifras, conciliación y hallazgos."""
-import datetime
-import glob
-import hashlib
+"""Revisión determinista antes de G3. Lo que exige criterio lo revisa el agent reviewer."""
 import os
 import re
 
-from .case import GateError, case_routes, fingerprint, read_json, require, unfinished, write_json, write_text
-from .data import read_csv
-from .routes import documents, is_quantitative, patterns
+from .case import GateError, case_formats, case_routes, find, read_json, read_text, require, review_fingerprint, unfinished, write_json, write_text
+from .evidence import analyses_used, loose_digits, resolve, resolve_inline
+from .plan import lint_case
+from .routes import STORY_FORMATS, is_quantitative, uses_data
+from .run import drift
 from .sql import load_result
 
-PLACEHOLDER = re.compile(r"\{([a-zA-Z0-9_]+)\}")
-# Lo único numérico que puede escribirse a mano: años, trimestres y semestres.
-ALLOWED_DIGITS = re.compile(r"\b(20\d\d(-\d\d)?|[QHTS][1-4])\b")
-
-
-def fmt(value, kind):
-    if value is None:
-        return "s/d"
-    if kind == "pct":
-        return "{:.1f} %".format(value * 100).replace(".", ",")
-    if kind == "pp":
-        return "{:.1f} pp".format(value * 100).replace(".", ",")
-    if kind == "usd":
-        return "US$ " + "{:,.0f}".format(value).replace(",", ".")
-    if kind == "months":
-        return "{:.1f} meses".format(value).replace(".", ",")
-    if kind == "ratio":
-        return "{:.1f}×".format(value).replace(".", ",")
-    if kind == "pvalue":
-        return "p < 0,001" if value < 0.001 else "p = {:.3f}".format(value).replace(".", ",")
-    if kind == "num":
-        return "{:.1f}".format(value).replace(".", ",")
-    if kind == "int":
-        return "{:,.0f}".format(value).replace(",", ".")
-    if kind == "text":
-        return str(value)
-    raise GateError("Formato desconocido: " + str(kind))
-
-
-def evidence_value(case, spec):
-    if "param" in spec:
-        return read_json(os.path.join(case, "metricas.json"))["parametros"][spec["param"]]
-    rows = load_result(case, spec["query"])
-    matches = [r for r in rows if all(r.get(k) == v for k, v in spec.get("where", {}).items())]
-    if len(matches) != 1 or spec["column"] not in matches[0]:
-        raise GateError("La evidencia debe señalar exactamente una celda: {}".format(spec))
-    return matches[0][spec["column"]]
-
-
-def resolve(case, text, evidence):
-    """Sustituye marcadores {nombre} por cifras tomadas de los resultados."""
-    def replace(match):
-        name = match.group(1)
-        if name not in evidence:
-            raise GateError("Marcador sin evidencia: {" + name + "}")
-        return fmt(evidence_value(case, evidence[name]), evidence[name].get("format", "text"))
-    return PLACEHOLDER.sub(replace, text)
-
-
-def loose_digits(text):
-    return re.findall(r"\d[\d.,]*", ALLOWED_DIGITS.sub("", PLACEHOLDER.sub("", text)))
-
-
 REQUIRED_SECTIONS = ("Evidencia", "Supuestos", "Limitaciones")
-
-
-def review_documents(case, routes):
-    """Rutas con documentos: completos y con evidencia, supuestos y limitaciones."""
-    names = documents(routes)
-    absent = [n for n in names if not os.path.exists(os.path.join(case, n))]
-    present = [n for n in names if n not in absent]
-    final = [n for n in patterns(routes, "G3") if n in present]
-    sections = []
-    for name in final:
-        with open(os.path.join(case, name), encoding="utf-8") as handle:
-            text = handle.read()
-        for section in REQUIRED_SECTIONS:
-            match = re.search(r"^## " + section + r"[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
-            if not match or not match.group(1).strip():
-                sections.append("{}: falta la sección '{}'".format(name, section))
-    return [{"control": "Documentos de la ruta completos", "ok": not absent and not unfinished(case, present),
-             "detalle": [n + ": no existe" for n in absent] + [n + ": sin completar" for n in unfinished(case, present)]},
-            {"control": "El resultado declara evidencia, supuestos y limitaciones", "ok": not sections,
-             "detalle": sections}]
-
-
-def review(case):
-    require(case, "G1", "G2")
-    checks, warnings, routes = [], [], case_routes(case)
-    if documents(routes):
-        checks += review_documents(case, routes)
-    if is_quantitative(routes):
-        _review_numbers(case, checks, warnings)
-    else:
-        warnings.append("Ruta de documentos: las cifras del texto no se comprueban de forma automática; "
-                        "las revisa el reviewer y la persona")
-    verdict = "aprobado" if all(c["ok"] for c in checks) else "rechazado"
-    try:
-        digest = fingerprint(case, [p for p in patterns(routes, "G3") if p != "revision.json"])[0]
-    except GateError as error:
-        verdict, digest = "rechazado", None
-        checks.append({"control": "Archivos de G3 presentes", "ok": False, "detalle": [str(error)]})
-    report = {"veredicto": verdict, "huella": digest, "controles": checks, "advertencias": warnings}
-    write_json(os.path.join(case, "revision.json"), report)
-    lines = ["# Revisión automática: " + verdict, ""]
-    for item in checks:
-        lines.append("- [{}] {}".format("x" if item["ok"] else " ", item["control"]))
-        lines += ["  - " + d for d in item["detalle"]]
-    lines += ["", "## Advertencias", ""] + (["- " + w for w in warnings] or ["- Ninguna"])
-    write_text(os.path.join(case, "revision.md"), "\n".join(lines) + "\n")
-    return report
-
-
-def _review_numbers(case, checks, warnings):
-
-    def check(name, problems):
-        checks.append({"control": name, "ok": not problems, "detalle": problems[:10]})
-
-    metrics = read_json(os.path.join(case, "metricas.json"))
-    required = ("id", "nombre", "definicion", "formula", "grano", "unidad", "dueno", "columns")
-    check("Cada métrica tiene definición completa",
-          ["{}: falta {}".format(m.get("id"), k) for m in metrics["metricas"] for k in required if not m.get(k)])
-
-    defined = {c for m in metrics["metricas"] for c in m.get("columns", [])} | set(metrics.get("dimensiones", []))
-    stale, undefined = [], []
-    data_hash = fingerprint(case, ["datos/limpios/*.csv"])[0]
-    for path in sorted(glob.glob(os.path.join(case, "consultas", "*.sql"))):
-        name = os.path.splitext(os.path.basename(path))[0]
-        result = os.path.join(case, "resultados", name + ".json")
-        if not os.path.exists(result):
-            stale.append(name + ": sin resultado")
-            continue
-        data = read_json(result)
-        with open(path, encoding="utf-8") as handle:
-            sql_hash = hashlib.sha256(handle.read().encode("utf-8")).hexdigest()[:12]
-        if data["sql_hash"] != sql_hash or data["datos_hash"] != data_hash:
-            stale.append(name + ": resultado desactualizado")
-        undefined += ["{}: columna '{}' sin definición".format(name, c) for c in data["columns"] if c not in defined]
-    check("Resultados al día con consultas y datos", stale)
-    check("Ninguna cifra sin métrica definida", sorted(set(undefined)))
-
-    ranges = []
-    for path in glob.glob(os.path.join(case, "resultados", "*.json")):
-        data = read_json(path)
-        for row in data["rows"]:
-            for column, value in zip(data["columns"], row):
-                if value is None:
-                    continue
-                if (column.endswith("_rate") or column.startswith("retention")) and not 0 <= value <= 1:
-                    ranges.append("{}: {}={} fuera de 0 a 1".format(data["consulta"], column, value))
-    check("Tasas dentro de rango", ranges)
-
-    funnel_files = [os.path.join(case, *p) for p in (("datos", "limpios", "leads.csv"), ("datos", "limpios", "spend.csv"),
-                                                     ("resultados", "06_totals.json"),
-                                                     ("resultados", "01_funnel_by_channel.json"))]
-    if all(os.path.exists(p) for p in funnel_files) and "ventana_pago_dias" in metrics.get("parametros", {}):
-        check("Totales conciliados con un recálculo independiente", _reconcile_funnel(case, metrics, warnings))
-    else:
-        warnings.append("Sin conciliación automática: solo existe para el embudo. Concilia los totales con la fuente")
-
-    findings = read_json(os.path.join(case, "hallazgos.json"))
-    loose, broken, incomplete = [], [], []
-    blocks = [("resumen", findings.get("resumen", ""), findings.get("evidencia", {}))]
-    for item in findings.get("hallazgos", []):
-        blocks.append((item.get("id", "?"), item.get("titulo", "") + " " + item.get("texto", ""), item.get("evidencia", {})))
-        if not item.get("evidencia") or item.get("confianza") not in ("alta", "media", "baja") or not item.get("limitacion"):
-            incomplete.append("{}: falta evidencia, confianza o limitación".format(item.get("id")))
-    for number, item in enumerate(findings.get("recomendaciones", []), 1):
-        blocks.append(("recomendación " + str(number), item.get("texto", ""), item.get("evidencia", {})))
-    blocks += [("supuesto/limitación", t, {}) for t in findings.get("supuestos", []) + findings.get("limitaciones", [])]
-    for label, text, evidence in blocks:
-        loose += ["{}: cifra escrita a mano '{}'".format(label, d) for d in loose_digits(text)]
-        try:
-            resolve(case, text, evidence)
-        except (GateError, KeyError) as error:
-            broken.append("{}: {}".format(label, error))
-    check("Sin cifras escritas a mano en los hallazgos", loose)
-    check("Toda cifra de los hallazgos sale de un resultado", broken)
-    check("Cada hallazgo declara evidencia, confianza y limitación",
-          incomplete + ([] if findings.get("hallazgos") else ["no hay hallazgos"])
-          + ([] if findings.get("limitaciones") else ["no hay limitaciones generales"]))
-
-    for row in _optional(case, "estadistica"):
-        if row.get("supuestos_ok") is False:
-            warnings.append("{}: la aproximación normal no es fiable con esta muestra".format(row["id"]))
+METRIC_FIELDS = ("id", "nombre", "definicion", "formula", "grano", "unidad", "dueno", "columns")
 
 
 def _optional(case, name):
@@ -194,36 +20,139 @@ def _optional(case, name):
         return []
 
 
-def _reconcile_funnel(case, metrics, warnings):
-    """Recalcula en Python los totales del embudo y los compara con el SQL."""
-    problems = []
-    leads = read_csv(os.path.join(case, "datos", "limpios", "leads.csv"))
-    spend = read_csv(os.path.join(case, "datos", "limpios", "spend.csv"))
-    window = metrics["parametros"]["ventana_pago_dias"]
+class Report:
+    def __init__(self):
+        self.checks, self.warnings = [], []
 
-    def paid_in_window(row):
-        if not (row["paid_date"] and row["signup_date"]):
-            return False
-        delta = datetime.date.fromisoformat(row["paid_date"]) - datetime.date.fromisoformat(row["signup_date"])
-        return delta.days <= window
+    def check(self, name, found):
+        self.checks.append({"control": name, "ok": not found, "detalle": list(found)[:10]})
 
-    expected = {"leads": len(leads), "signups": sum(1 for r in leads if r["signup_date"]),
-                "paid": sum(1 for r in leads if paid_in_window(r)),
-                "spend": sum(float(r["spend_usd"]) for r in spend)}
+
+def _metrics(case, report):
+    metrics = read_json(os.path.join(case, "metricas.json"))
+    report.check("Cada métrica tiene definición completa",
+                 ["{}: falta {}".format(m.get("id"), k) for m in metrics["metricas"] for k in METRIC_FIELDS if not m.get(k)])
+    columns = [c for m in metrics["metricas"] for c in m.get("columns", [])]
+    report.check("Una sola definición por cifra", sorted({"'{}' está en más de una métrica".format(c) for c in columns if columns.count(c) > 1}))
+    defined, undefined, ranges = set(columns) | set(metrics.get("dimensiones", [])), set(), []
+    for path in find(case, "consultas/*.sql"):
+        name = os.path.splitext(os.path.basename(path))[0]
+        for row in _optional(case, name):
+            undefined |= {"{}: columna '{}' sin definición".format(name, c) for c in row if c not in defined}
+            ranges += ["{}: {}={} fuera de 0 a 1".format(name, c, v) for c, v in row.items() if isinstance(v, (int, float))
+                       and (c.endswith("_rate") or c.startswith("retention")) and not 0 <= v <= 1]
+    report.check("Ninguna cifra sin métrica definida", sorted(undefined))
+    report.check("Tasas dentro de rango", ranges)
+
+
+def _texts(findings):
+    """(etiqueta, texto, evidencia) de todo lo que se va a leer."""
+    yield "titulo", findings.get("titulo", ""), findings.get("evidencia", {})
+    yield "resumen", findings.get("resumen", ""), findings.get("evidencia", {})
+    for item in findings.get("hallazgos", []):
+        yield item.get("id", "?"), " ".join(str(item.get(k, "")) for k in ("titulo", "texto", "limitacion")), item.get("evidencia", {})
+    for number, item in enumerate(findings.get("recomendaciones", []), 1):
+        yield "recomendación {}".format(number), item.get("texto", ""), item.get("evidencia", {})
+    for text in findings.get("supuestos", []) + findings.get("limitaciones", []):
+        yield "supuesto o limitación", text, {}
+
+
+def check_texts(case, texts):
+    """(cifras a mano, evidencias rotas)."""
+    loose, broken = [], []
+    for label, text, evidence in texts:
+        loose += ["{}: cifra escrita a mano '{}'".format(label, d) for d in loose_digits(text)]
+        try:
+            resolve(case, text, evidence)
+        except (GateError, KeyError) as error:
+            broken.append("{}: {}".format(label, error))
+    return loose, broken
+
+
+def _findings(case, report):
+    findings = read_json(os.path.join(case, "hallazgos.json"))
+    loose, broken = check_texts(case, _texts(findings))
+    report.check("Sin cifras escritas a mano en los hallazgos", loose)
+    report.check("Toda cifra de los hallazgos sale de un resultado", broken)
+    report.check("Cada hallazgo declara evidencia, confianza y limitación",
+                 ["{}: falta evidencia, confianza o limitación".format(h.get("id")) for h in findings.get("hallazgos", [])
+                  if not h.get("evidencia") or h.get("confianza") not in ("alta", "media", "baja") or not h.get("limitacion")]
+                 + ([] if findings.get("hallazgos") else ["no hay hallazgos"])
+                 + ([] if findings.get("limitaciones") else ["no hay limitaciones generales"]))
+    summary, unfit = {r["id"]: r for r in _optional(case, "estadistica")}, []
+    for item in findings.get("hallazgos", []):
+        for name in analyses_used(item.get("evidencia", {})):
+            row = summary.get(name, {})
+            if row.get("apto") == 0:
+                unfit.append("{}: usa '{}', que no superó su validación".format(item.get("id"), name))
+            if item.get("confianza") == "alta" and row.get("p_ajustado") is not None and row["p_ajustado"] > 0.05:
+                unfit.append("{}: confianza alta con p ajustado mayor que el umbral en '{}'".format(item.get("id"), name))
+    report.check("Ningún hallazgo se apoya en un modelo que no validó", unfit)
+    for row in summary.values():
+        if row.get("supuestos_ok") in (False, 0):
+            report.warnings.append("{}: la muestra no cumple los supuestos del método".format(row["id"]))
+        if row.get("p_value") is not None and row["p_value"] < 0.05 <= row["p_ajustado"]:
+            report.warnings.append("{}: deja de ser significativo al corregir por varias pruebas".format(row["id"]))
+
+
+def _documents(case, report):
+    """Documentos escritos a mano de la ruta business-analyst."""
+    names = [n for n in ("recomendacion.md", "requisitos.md") if find(case, n)]
+    if "recomendacion.md" not in names:
+        return report.check("Recomendación presente", ["recomendacion.md: no existe"])
+    report.check("Documentos sin partes por completar", unfinished(case, names))
+    text, absent, broken = read_text(os.path.join(case, "recomendacion.md")), [], []
+    for section in REQUIRED_SECTIONS:
+        match = re.search(r"^## " + section + r"[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+        if not match or not match.group(1).strip():
+            absent.append("recomendacion.md: falta la sección '{}'".format(section))
     try:
-        totals = load_result(case, "06_totals")[0]
-        funnel = load_result(case, "01_funnel_by_channel")
-        for key, value in expected.items():
-            if abs(totals[key] - value) > 0.01:
-                problems.append("{}: SQL {} vs recálculo {}".format(key, totals[key], value))
-        for key in ("leads", "signups", "paid"):
-            if sum(r[key] for r in funnel) != expected[key]:
-                problems.append("la suma por canal de {} no cuadra con el total".format(key))
-        for row in funnel:
-            if not row["leads"] >= row["signups"] >= row["activated"] >= row["paid"]:
-                problems.append("{}: el embudo no es decreciente".format(row["channel"]))
-            if row["leads"] < 30:
-                warnings.append("{}: muestra pequeña ({} leads)".format(row["channel"], row["leads"]))
-    except (GateError, KeyError, IndexError) as error:
-        warnings.append("Conciliación de embudo no aplicable a este caso: {}".format(error))
-    return problems
+        resolve_inline(case, text)
+    except (GateError, KeyError) as error:
+        broken.append("recomendacion.md: {}".format(error))
+    report.check("La recomendación declara evidencia, supuestos y limitaciones", absent)
+    report.check("Las cifras ligadas a resultados existen", broken)
+    loose = sorted(set(loose_digits(text)))
+    if loose:
+        report.warnings.append("recomendacion.md tiene cifras sin ligar a un resultado, compruébalas contra su fuente: " + ", ".join(loose[:12]))
+
+
+def review(case):
+    require(case, "G1", "G2")
+    report, routes, formats = Report(), case_routes(case), case_formats(case)
+    report.check("Resultados idénticos al repetir el plan aprobado", drift(case))
+    if uses_data(routes):
+        report.warnings += lint_case(case)[1]
+        quality = _optional(case, "calidad")
+        report.check("Pruebas de datos superadas", ["{}: {} fallas {}".format(r["id"], r["fallas"], r["detalle"]) for r in quality if r["estado"] == "falla"])
+        report.warnings += ["{}: {} filas con aviso {}".format(r["id"], r["fallas"], r["detalle"]) for r in quality if r["estado"] == "aviso"]
+        if not [r for r in quality if r["tipo"] in ("recalculo", "suma_igual")]:
+            report.warnings.append("Sin conciliación automática: agrega una prueba 'recalculo' o 'suma_igual' en calidad.json")
+    if is_quantitative(routes):
+        _metrics(case, report)
+        _findings(case, report)
+    if "business-analyst" in routes:
+        _documents(case, report)
+    if "tablero" in formats:
+        from .dashboard import content_problems
+        report.check("El tablero usa resultados existentes y títulos sin cifras a mano", content_problems(case))
+    if any(f in STORY_FORMATS for f in formats):
+        from .story import story_problems
+        report.check("La historia está completa y ligada a resultados", story_problems(case))
+    if find(case, "diagramas/*.json"):
+        from .diagrams import diagram_problems
+        report.check("Los diagramas pasan sus controles", diagram_problems(case))
+    verdict, digest = "aprobado" if all(c["ok"] for c in report.checks) else "rechazado", None
+    try:
+        digest = review_fingerprint(case)
+    except GateError as error:
+        verdict = "rechazado"
+        report.check("Archivos de G3 presentes", [str(error)])
+    result = {"veredicto": verdict, "huella": digest, "controles": report.checks, "advertencias": report.warnings}
+    write_json(os.path.join(case, "revision.json"), result)
+    lines = ["# Revisión automática: " + verdict, ""]
+    for item in report.checks:
+        lines += ["- [{}] {}".format("x" if item["ok"] else " ", item["control"])] + ["  - " + d for d in item["detalle"]]
+    lines += ["", "## Advertencias", ""] + (["- " + w for w in report.warnings] or ["- Ninguna"])
+    write_text(os.path.join(case, "revision.md"), "\n".join(lines) + "\n")
+    return result

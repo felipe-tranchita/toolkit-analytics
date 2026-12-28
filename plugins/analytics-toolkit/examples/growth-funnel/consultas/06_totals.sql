@@ -1,4 +1,7 @@
--- Totales del periodo
+-- Pregunta: ¿Cuáles son los totales del embudo?
+-- Grano: una sola fila
+-- Nota: Totales del periodo
+
 WITH p AS (SELECT (SELECT value FROM params WHERE name = 'ventana_pago_dias') AS pay),
 t AS (
   SELECT COUNT(*) AS leads, COUNT(signup_date) AS signups,

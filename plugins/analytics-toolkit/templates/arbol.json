@@ -1,0 +1,19 @@
+{
+  "problema": "[COMPLETAR]",
+  "ramas": [
+    {
+      "nombre": "[COMPLETAR]",
+      "hipotesis": [
+        {
+          "texto": "[COMPLETAR]",
+          "evidencia": "[COMPLETAR]",
+          "fuente": "[COMPLETAR]",
+          "prioridad": "alta"
+        }
+      ]
+    }
+  ],
+  "fuera_de_alcance": [
+    "[COMPLETAR]"
+  ]
+}

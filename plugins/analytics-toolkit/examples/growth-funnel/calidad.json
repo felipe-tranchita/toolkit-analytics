@@ -1,0 +1,92 @@
+{
+  "pruebas": [
+    {
+      "id": "lead_unico",
+      "tipo": "unico",
+      "tabla": "leads",
+      "columnas": [
+        "lead_id"
+      ]
+    },
+    {
+      "id": "canal_valido",
+      "tipo": "valores",
+      "tabla": "leads",
+      "columna": "channel",
+      "permitidos": [
+        "paid_search",
+        "paid_social",
+        "organic",
+        "referral",
+        "partners"
+      ]
+    },
+    {
+      "id": "gasto_con_canal",
+      "tipo": "referencia",
+      "tabla": "leads",
+      "columna": "channel",
+      "a_tabla": "spend",
+      "a_columna": "channel"
+    },
+    {
+      "id": "embudo_decreciente",
+      "tipo": "decreciente",
+      "tabla": "01_funnel_by_channel",
+      "columnas": [
+        "leads",
+        "signups",
+        "activated",
+        "paid"
+      ]
+    },
+    {
+      "id": "total_leads",
+      "tipo": "recalculo",
+      "tabla": "06_totals",
+      "columna": "leads",
+      "origen": "leads",
+      "operacion": "contar"
+    },
+    {
+      "id": "total_pagos",
+      "tipo": "recalculo",
+      "tabla": "06_totals",
+      "columna": "paid",
+      "origen": "leads",
+      "operacion": "contar",
+      "donde": {
+        "dias_entre": [
+          "signup_date",
+          "paid_date",
+          "ventana_pago_dias"
+        ]
+      }
+    },
+    {
+      "id": "total_gasto",
+      "tipo": "recalculo",
+      "tabla": "06_totals",
+      "columna": "spend",
+      "origen": "spend",
+      "operacion": "sumar",
+      "campo": "spend_usd"
+    },
+    {
+      "id": "leads_por_canal",
+      "tipo": "suma_igual",
+      "tabla": "01_funnel_by_channel",
+      "columna": "leads",
+      "a_tabla": "06_totals",
+      "a_columna": "leads"
+    },
+    {
+      "id": "muestra_por_canal",
+      "tipo": "rango",
+      "tabla": "01_funnel_by_channel",
+      "columna": "leads",
+      "minimo": 30,
+      "gravedad": "aviso"
+    }
+  ]
+}

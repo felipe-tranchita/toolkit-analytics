@@ -1,11 +1,9 @@
-"""Estadística básica con la biblioteca estándar."""
+"""Métodos descriptivos y de diagnóstico, y registro de tipos de análisis. Biblioteca estándar."""
 import math
-import os
 import random
 import statistics
 
-from .case import GateError, read_json, require, write_json
-from .sql import load_result
+from .case import GateError
 
 
 def describe(values):
@@ -57,27 +55,153 @@ def compare_means(a, b, iterations=5000, seed=42):
             "n1": len(a), "n2": len(b), "p_value": (extreme + 1) / (iterations + 1)}
 
 
-def run_analyses(case):
-    require(case, "G1", "G2")
-    results = []
-    for spec in read_json(os.path.join(case, "analisis.json")).get("analisis", []):
-        rows = load_result(case, spec["query"])
-        kind = spec["type"]
-        if kind == "proportions":
-            by_group = {r[spec["group_column"]]: r for r in rows}
-            a, b = (by_group.get(g) for g in spec["groups"])
-            if a is None or b is None:
-                raise GateError("Grupos no encontrados en " + spec["query"])
-            value = compare_proportions(a[spec["success"]], a[spec["total"]], b[spec["success"]], b[spec["total"]])
-        elif kind == "means":
-            groups = [[r[spec["column"]] for r in rows if r[spec["group_column"]] == g] for g in spec["groups"]]
-            value = compare_means(*groups)
-        elif kind == "describe":
-            value = describe([r[spec["column"]] for r in rows])
-        else:
-            raise GateError("Tipo de análisis desconocido: " + kind)
-        results.append(dict(value, id=spec["id"], type=kind))
-    columns = sorted({k for r in results for k in r}, key=lambda k: (k != "id", k))
-    write_json(os.path.join(case, "resultados", "estadistica.json"),
-               {"consulta": "estadistica", "columns": columns, "rows": [[r.get(c) for c in columns] for r in results]})
-    return results
+def _ranks(values):
+    order, ranks = sorted(range(len(values)), key=lambda i: values[i]), [0.0] * len(values)
+    start = 0
+    while start < len(order):
+        end = start
+        while end + 1 < len(order) and values[order[end + 1]] == values[order[start]]:
+            end += 1
+        for position in range(start, end + 1):
+            ranks[order[position]] = (start + end) / 2
+        start = end + 1
+    return ranks
+
+
+def pearson(a, b):
+    ma, mb = statistics.mean(a), statistics.mean(b)
+    spread = math.sqrt(sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b))
+    return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / spread if spread else 0.0
+
+
+def correlation(rows, x, y):
+    """Spearman: sirve para relaciones monótonas y resiste atípicos. Incluye Pearson para comparar."""
+    pairs = [(r[x], r[y]) for r in rows if r[x] is not None and r[y] is not None]
+    if len(pairs) < 4:
+        raise GateError("Correlación: se necesitan al menos 4 pares")
+    a, b = zip(*pairs)
+    rho, n = pearson(_ranks(a), _ranks(b)), len(pairs)
+    z, se = math.atanh(max(min(rho, 0.999999), -0.999999)), 1.06 / math.sqrt(n - 3)
+    return {"n": n, "rho": rho, "pearson": pearson(a, b), "ci_low": math.tanh(z - 1.96 * se),
+            "ci_high": math.tanh(z + 1.96 * se), "p_value": 2 * (1 - _normal_cdf(abs(z / se))), "supuestos_ok": n >= 25}
+
+
+def concentration(rows, group, value, target=0.8):
+    """Pareto medido: cuántos grupos reúnen el objetivo. No da por hecho el 80/20."""
+    items = sorted(((r[group], r[value] or 0) for r in rows), key=lambda i: -i[1])
+    total = sum(v for _, v in items)
+    if total <= 0 or min(v for _, v in items) < 0:
+        raise GateError("Concentración: los valores deben ser positivos")
+    detail, running, needed = [], 0.0, None
+    for number, (name, amount) in enumerate(items, 1):
+        running += amount / total
+        if needed is None and running >= target - 1e-12:
+            needed = number
+        detail.append([name, amount, amount / total, running])
+    share = needed / len(items)
+    return ({"n": len(items), "objetivo": target, "grupos_necesarios": needed, "parte_de_grupos": share,
+             "parte_mayor": detail[0][2], "concentrado": int(share <= 0.4)},
+            {"columns": ["id", "valor", "parte", "acumulado"], "rows": detail})
+
+
+def mix_effect(rows, group, numerator0, denominator0, numerator1, denominator1):
+    """Separa el cambio de una tasa en efecto mezcla (cambia el peso) y efecto tasa (cambia el desempeño)."""
+    total0, total1 = sum(r[denominator0] for r in rows), sum(r[denominator1] for r in rows)
+    if min(total0, total1) <= 0:
+        raise GateError("Efecto mezcla: denominadores en cero")
+    before = sum(r[numerator0] for r in rows) / total0
+    after, detail = sum(r[numerator1] for r in rows) / total1, []
+    for row in rows:
+        w0, w1 = row[denominator0] / total0, row[denominator1] / total1
+        r0 = row[numerator0] / row[denominator0] if row[denominator0] else None
+        r1 = row[numerator1] / row[denominator1] if row[denominator1] else None
+        r0, r1 = (r1 if r0 is None else r0), (r0 if r1 is None else r1)
+        if r0 is None:
+            continue
+        detail.append([row[group], (w1 - w0) * ((r0 + r1) / 2 - before), (r1 - r0) * (w0 + w1) / 2])
+    # Con pesos medios, mezcla + tasa explican el cambio completo.
+    return ({"tasa_inicial": before, "tasa_final": after, "diff": after - before,
+             "efecto_mezcla": sum(d[1] for d in detail), "efecto_tasa": sum(d[2] for d in detail)},
+            {"columns": ["id", "efecto_mezcla", "efecto_tasa"], "rows": detail})
+
+
+def _two_groups(rows, spec):
+    by_group = {r[spec["group_column"]]: r for r in rows}
+    a, b = (by_group.get(g) for g in spec["groups"])
+    if a is None or b is None:
+        raise GateError("Grupos no encontrados en " + spec["query"])
+    return compare_proportions(a[spec["success"]], a[spec["total"]], b[spec["success"]], b[spec["total"]]), None
+
+
+def _means(rows, spec):
+    groups = [[r[spec["column"]] for r in rows if r[spec["group_column"]] == g and r[spec["column"]] is not None]
+              for g in spec["groups"]]
+    return compare_means(*groups), None
+
+
+def _price_volume_mix(rows, spec):
+    from .finance import price_volume_mix
+    return price_volume_mix(rows, spec["group_column"], spec["units0"], spec["revenue0"], spec["units1"], spec["revenue1"])
+
+
+# tipo: (campos obligatorios además de id, type y query, función(rows, spec) -> (resumen, detalle o None))
+METHODS = {
+    "describe": (("column",), lambda rows, s: (describe([r[s["column"]] for r in rows]), None)),
+    "proportions": (("group_column", "groups", "success", "total"), _two_groups),
+    "means": (("group_column", "groups", "column"), _means),
+    "correlation": (("x", "y"), lambda rows, s: (correlation(rows, s["x"], s["y"]), None)),
+    "concentration": (("group_column", "column"),
+                      lambda rows, s: concentration(rows, s["group_column"], s["column"], s.get("target", 0.8))),
+    "mix_effect": (("group_column", "num0", "den0", "num1", "den1"),
+                   lambda rows, s: mix_effect(rows, s["group_column"], s["num0"], s["den0"], s["num1"], s["den1"])),
+    "price_volume_mix": (("group_column", "units0", "revenue0", "units1", "revenue1"), _price_volume_mix),
+}
+
+
+def analysis_problems(spec, queries):
+    found, seen = [], set()
+    for item in spec.get("analisis", []):
+        label = "analisis.json: '{}'".format(item.get("id"))
+        if not item.get("id") or item["id"] in seen:
+            found.append(label + " sin id o con id repetido")
+        seen.add(item.get("id"))
+        if item.get("type") not in METHODS:
+            found.append("{} usa un tipo desconocido. Usa: {}".format(label, ", ".join(METHODS)))
+            continue
+        if not item.get("pregunta"):
+            found.append(label + " no dice qué 'pregunta' responde")
+        found += ["{} necesita '{}'".format(label, k) for k in METHODS[item["type"]][0] if item.get(k) in (None, "", [])]
+        if item.get("query") not in queries:
+            found.append("{} usa la consulta '{}', que no existe".format(label, item.get("query")))
+    return found
+
+
+def _adjust(results):
+    """Holm: corrige los valores p cuando un caso hace varias pruebas."""
+    tests = sorted((r for r in results if "p_value" in r), key=lambda r: r["p_value"])
+    highest = 0.0
+    for index, row in enumerate(tests):
+        highest = max(highest, min(1.0, row["p_value"] * (len(tests) - index)))
+        row["p_ajustado"] = highest
+
+
+def analyze(spec, results):
+    """{nombre: resultado}: un resumen común en 'estadistica' y el detalle de cada análisis en 'detalle_<id>'."""
+    from .sql import as_rows
+    summaries, output = [], {}
+    for item in spec.get("analisis", []):
+        try:
+            summary, detail = METHODS[item["type"]][1](as_rows(results[item["query"]]), item)
+        except KeyError as error:
+            raise GateError("analisis.json: '{}' usa una columna que no existe: {}".format(item["id"], error))
+        except (TypeError, ValueError, ZeroDivisionError) as error:
+            raise GateError("analisis.json: '{}' no se pudo calcular: {}".format(item["id"], error))
+        summaries.append(dict(summary, id=item["id"], type=item["type"]))
+        if detail:
+            output["detalle_" + item["id"]] = dict(detail, consulta="detalle_" + item["id"])
+    _adjust(summaries)
+    if summaries:
+        columns = sorted({k for r in summaries for k in r}, key=lambda k: (k != "id", k))
+        output["estadistica"] = {"consulta": "estadistica", "columns": columns,
+                                 "rows": [[r.get(c) for c in columns] for r in summaries]}
+    return output

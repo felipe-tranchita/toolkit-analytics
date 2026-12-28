@@ -7,8 +7,8 @@ import shutil
 import unicodedata
 
 from . import intake
-from .case import MARKER, GateError, case_routes, read_json, require, status, write_text
-from .routes import ORDER, documents
+from .case import MARKER, GateError, read_json, require, status, write_text
+from .routes import ORDER
 
 PRIVATE_FOLDERS = ["casos/", "entregas/", "referencias/"]
 
@@ -36,9 +36,8 @@ def package(case, project, name):
     root = os.path.join(case, "entregables")
     files = [(p, os.path.relpath(p, root)) for p in sorted(glob.glob(os.path.join(root, "**"), recursive=True))
              if os.path.isfile(p)]
-    files += [(os.path.join(case, d), d) for d in documents(case_routes(case))]
     if not files:
-        raise GateError("No hay entregables: genera el tablero o el documento antes de empaquetar")
+        raise GateError("No hay entregables: ejecuta render antes de empaquetar")
     folder = "{}_{}".format(datetime.date.today().isoformat(), slug(name))
     base = os.path.join(workspace(case), "entregas", slug(project), folder)
     target, version = base, 1

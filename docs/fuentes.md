@@ -18,9 +18,14 @@ de guías o libros), *convención propia* (decisión del toolkit, se ajusta con 
 | `skills/intake` | Aclarar audiencia, contexto, decisiones e información necesaria antes de diseñar | Dashboard Design Patterns, etapa 0; HubSpot, p. 42 | Práctica profesional |
 | `skills/setup` | Instalación y carpeta de trabajo | Documentación de Claude Code | Estándar |
 | `skills/data-quality` | Medir y declarar faltantes antes de excluir | Diseño del toolkit; se aparta de HubSpot, p. 5 y 12 | Convención propia |
+| `skills/problem-solving` | Pirámide de Minto y MECE | [Barbara Minto](https://barbaraminto.com/) | Práctica profesional |
+| `skills/problem-solving` | 5 porqués y Pareto como herramientas de calidad | ASQ, [análisis de Pareto](https://asq.org/quality-resources/pareto) y [solución de problemas](https://asq.org/quality-resources/problem-solving) | Práctica profesional |
+| `skills/problem-solving` | Urgente e importante | Matriz de Covey, *The 7 Habits*, 1989; el nombre viene de una cita de Eisenhower de 1954 con versiones distintas | Práctica profesional |
+| `skills/problem-solving` | Impacto y esfuerzo, con escala previa | Sin fuente primaria localizada | Convención propia |
+| `skills/requirements` | Criterio «dado, cuando, entonces» y prioridad en cuatro niveles | Uso extendido en desarrollo ágil, sin fuente primaria consultada | Práctica profesional |
 | `skills/sql-python` | Columnas necesarias, no `SELECT *` | IBM i 7.1, *Performance and Query Optimization*, p. 52 y 240 | Estándar |
 | `skills/metrics` | Ficha con definición, submétricas y fórmula | KPI Institute, *The KPI Dictionary*, vol. 1, p. 8 y 9 | Práctica profesional |
-| `skills/statistics` | Tamaño del efecto e intervalo, no solo el valor p | Por asignar en la fase B | Práctica profesional |
+| `skills/statistics` | Tamaño del efecto e intervalo, no solo el valor p | OpenIntro Statistics; corrección de Holm para varias pruebas | Estándar |
 | `skills/dashboard` | Mostrar fuente y tratamiento de los datos | Dashboard Design Patterns, lineamientos | Práctica profesional |
 | `skills/marketing` | Trampas de CAC, LTV y cohortes | Por asignar en la fase B | Práctica profesional |
 

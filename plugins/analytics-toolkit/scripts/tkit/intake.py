@@ -3,14 +3,14 @@ import os
 import unicodedata
 
 from .case import CASE_FILE, GateError, read_json, write_json, write_text
-from .routes import DEFAULT, ROUTES
+from .routes import DEFAULT, FORMATS, ROUTES
 
 FIELDS = [
     ("decision", "Decisión que se tomará"),
     ("decide", "Quién toma la decisión"),
     ("pregunta", "Pregunta de negocio"),
     ("audiencia", "Audiencia"),
-    ("formato_entrega", "Formato de entrega"),
+    ("formatos", "Formatos de entrega"),
     ("periodo", "Periodo"),
     ("poblacion", "Población y exclusiones"),
     ("fuentes", "Fuentes"),
@@ -43,6 +43,10 @@ def check(path):
     if not isinstance(answers, dict):
         raise GateError("caso.json necesita el bloque 'entrevista'")
     missing, assumptions = [], []
+    formats = answers.get("formatos")
+    if isinstance(formats, list) and [f for f in formats if f not in FORMATS] or (
+            isinstance(formats, str) and _plain(formats) not in NOT_AN_ANSWER and not _plain(formats).startswith("no lo se")):
+        raise GateError("'formatos' es una lista con: {}; o «No lo sé»".format(", ".join(FORMATS)))
     for key, label in FIELDS:
         plain = _plain(answers.get(key))
         if plain in NOT_AN_ANSWER:

@@ -1,0 +1,24 @@
+{
+  "rutas": [
+    "business-analyst"
+  ],
+  "entrevista": {
+    "decision": "Cómo reducir el tiempo de los reembolsos y si se invierte en ello",
+    "decide": "Dirección de Operaciones",
+    "pregunta": "¿Por qué los reembolsos tardan tanto y qué opción conviene para resolverlo?",
+    "audiencia": "Comité de Operaciones",
+    "formatos": [
+      "documento"
+    ],
+    "periodo": "Situación observada en 2026-10; proyección a dos años",
+    "poblacion": "Reembolsos de tienda en línea, sin fraudes ni contracargos",
+    "fuentes": [
+      "Entrevistas simuladas con Soporte y Finanzas",
+      "Muestra simulada de casos cerrados"
+    ],
+    "permisos": "Caso ficticio, uso libre",
+    "sensibilidad": "Sin datos personales",
+    "criterio_exito": "Una opción recomendada con su costo, su riesgo y qué la haría cambiar",
+    "fecha": "No lo sé: antes del comité de enero"
+  }
+}

@@ -1,17 +1,22 @@
 ---
 name: statistics
-description: Estadística básica con supuestos explícitos - descriptiva, comparación de proporciones o medias y lectura de pruebas A/B. Úsalo cuando pregunten si una diferencia es real o significativa.
+description: Elige y ejecuta el método de análisis según la pregunta - diferencias, relaciones, concentración, efecto mezcla y demás - con tamaño del efecto, incertidumbre y supuestos. Úsalo cuando pregunten si una diferencia es real, por qué cambió una cifra o qué método aplicar. Para definir la cifra usa metrics; para consultarla, sql-python.
 ---
 
 # statistics
 
-Declara en `analisis.json` cada análisis sobre un resultado de consulta:
-- `proportions`: `{id, type, query, group_column, groups:[base, comparación], success, total}` (prueba z e IC 95 %).
-- `means`: `{id, type, query, group_column, groups, column}` (permutación; una fila por unidad).
-- `describe`: `{id, type, query, column}`.
+Archivos: `analisis.json` (G2), `hallazgos.json` (G3)
 
-Ejecuta `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tk.py" stats --case <caso>`; queda en `resultados/estadistica.json`.
+1. Parte de la pregunta y de la decisión, no de la técnica. Elige en `references/metodos.md`.
+2. Declara el análisis en `analisis.json` **antes** de ver resultados: `{id, pregunta, type, query, ...}`. Agregar pruebas
+   después de mirar los datos es buscar hasta encontrar; si hace falta, vuelve a G2 y dilo.
+3. `tk run` deja el resumen en `resultados/estadistica.json` (una fila por `id`) y el detalle en `resultados/detalle_<id>.json`.
+4. Redacta `hallazgos.json` con el formato de `references/hallazgos.md`.
 
-Al interpretar: reporta tamaño del efecto e intervalo, no solo el p; avisa si `supuestos_ok` es falso o la muestra
-es pequeña; con muchas comparaciones, dilo; sin asignación aleatoria no hay causa. No cubre aún series de tiempo,
-regresión ni diseño de experimentos (fase 2).
+## Al interpretar
+
+- Primero el tamaño del efecto y su intervalo; después el valor p. Con varias pruebas usa `p_ajustado`.
+- `supuestos_ok` falso: dilo y baja la confianza.
+- `apto` en 0: el modelo no superó su validación. La revisión rechaza un hallazgo que lo use.
+- Sin asignación aleatoria ni grupo de control, no hay causa.
+- Una diferencia real puede ser irrelevante. Di qué cambio importaría para la decisión.

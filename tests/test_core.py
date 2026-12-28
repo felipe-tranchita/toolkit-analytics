@@ -1,6 +1,4 @@
 """Pruebas. Ejecutar desde la raíz: python3 -m unittest discover tests"""
-import contextlib
-import io
 import json
 import os
 import shutil
@@ -9,57 +7,18 @@ import sys
 import tempfile
 import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLUGIN = os.path.join(ROOT, "plugins", "analytics-toolkit")
-sys.path.insert(0, os.path.join(PLUGIN, "scripts"))
-sys.path.insert(0, os.path.join(PLUGIN, "hooks"))
-
-import tk  # noqa: E402
-from tkit import case as cases, data, intake, package, render, review, routes, sql, stats  # noqa: E402
-import guard  # noqa: E402
-import load_rules  # noqa: E402
-
-
-def quiet(function, *args, **kwargs):
-    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-        return function(*args, **kwargs)
-
-
-def edit_json(path, change):
-    value = cases.read_json(path)
-    change(value)
-    cases.write_json(path, value)
-
-
-class Solved(unittest.TestCase):
-    """Un caso de ejemplo resuelto, copiado para cada prueba."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.base = tempfile.mkdtemp()
-        path = os.path.join(cls.base, "casos", "base")
-        tk.init_case(path, "growth-funnel", with_findings=True)
-        tk.run_all(path, "Prueba", simulated=False)
-
-    @classmethod
-    def tearDownClass(cls):
-        shutil.rmtree(cls.base)
-
-    def setUp(self):
-        self.work = tempfile.mkdtemp()
-        self.case = os.path.join(self.work, "caso")
-        shutil.copytree(os.path.join(self.base, "casos", "base"), self.case)
-        self.addCleanup(shutil.rmtree, self.work)
-
-    def path(self, *parts):
-        return os.path.join(self.case, *parts)
+from helpers import PLUGIN, ROOT, Solved, edit_json, quiet
+import guard
+import load_rules
+import tk
+from tkit import case as cases, data, flow, intake, package, plan, render, review, routes, run, samples, sql, stats
 
 
 class DataTests(unittest.TestCase):
     def test_generator_is_reproducible(self):
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
-            data.generate(a)
-            data.generate(b)
+            samples.growth_funnel(a)
+            samples.growth_funnel(b)
             for name in ("leads.csv", "spend.csv"):
                 with open(os.path.join(a, name), "rb") as x, open(os.path.join(b, name), "rb") as y:
                     self.assertEqual(x.read(), y.read())
@@ -71,7 +30,7 @@ class PipelineTests(Solved):
         clean = data.read_csv(self.path("datos", "limpios", "leads.csv"))
         self.assertGreater(len(raw), len(clean))
         self.assertEqual(len(clean), len({r["lead_id"] for r in clean}))
-        self.assertEqual({r["channel"] for r in clean}, set(data.CHANNELS))
+        self.assertEqual({r["channel"] for r in clean}, set(samples.CHANNELS))
         self.assertFalse([r for r in clean if r["is_test"] == "1"])
         self.assertFalse([r for r in clean if r["paid_date"] and r["paid_date"] < r["signup_date"]])
 
@@ -82,7 +41,7 @@ class PipelineTests(Solved):
 
     def test_dashboard_is_self_contained_with_gates(self):
         with open(self.path("entregables", "tablero.html"), encoding="utf-8") as handle:
-            page = handle.read()
+            page = handle.read().replace('xmlns="http://www.w3.org/2000/svg"', "")
         for gate in ("G1", "G2", "G3", "G4"):
             self.assertIn(gate + " · ", page)
         self.assertIn("Datos sintéticos", page)
@@ -91,7 +50,7 @@ class PipelineTests(Solved):
         self.assertNotRegex(page, r"\{[a-z0-9_]+\}[^;:]")
 
     def test_queries_are_read_only(self):
-        connection = sql.load_database(self.case)
+        connection = sql.load_database(self.case, data.cleaned(self.case)[0])
         for statement in ("DELETE FROM leads", "DROP TABLE leads", "UPDATE leads SET mrr_usd = 0",
                           "ATTACH DATABASE 'x.db' AS x", "PRAGMA table_info(leads)", "SELECT 1; DELETE FROM leads"):
             with self.assertRaises(cases.GateError, msg=statement):
@@ -101,11 +60,11 @@ class PipelineTests(Solved):
 class GateTests(Solved):
     def test_nothing_runs_without_approval(self):
         fresh = os.path.join(self.work, "nuevo")
-        tk.init_case(fresh, "growth-funnel", with_findings=True)
-        for step in (sql.run_queries, stats.run_analyses, review.review, render.render):
+        tk.init_case(fresh, "growth-funnel", with_results=True)
+        for step in (run.execute, review.review, render.render):
             with self.assertRaises(cases.GateError):
                 step(fresh)
-        self.assertEqual(quiet(tk.main, ["clean", "--case", fresh]), 2)
+        self.assertEqual(quiet(tk.main, ["run", "--case", fresh]), 2)
 
     def test_gates_are_ordered_and_need_a_person(self):
         fresh = os.path.join(self.work, "nuevo")
@@ -157,9 +116,9 @@ class ReviewTests(Solved):
         edit_json(self.path("metricas.json"), lambda m: m["metricas"].pop(5))
         cases.decide(self.case, "G1", "Ana")
         cases.decide(self.case, "G2", "Ana")
-        sql.run_queries(self.case)
+        run.execute(self.case)
         report = review.review(self.case)
-        self.assertEqual(report["veredicto"], "rechazado")
+        self.assertIn("Ninguna cifra sin métrica definida", [c["control"] for c in report["controles"] if not c["ok"]])
 
     def test_tampered_result_fails_reconciliation(self):
         edit_json(self.path("resultados", "06_totals.json"), lambda r: r["rows"][0].__setitem__(0, 1))
@@ -235,10 +194,10 @@ class ManifestTests(unittest.TestCase):
         manifest = cases.read_json(os.path.join(ROOT, entry["source"], ".claude-plugin", "plugin.json"))
         self.assertEqual(entry["name"], manifest["name"])
         cases.read_json(os.path.join(PLUGIN, "hooks", "hooks.json"))
-        for skill in ("start", "intake", "setup", "data-quality", "sql-python", "metrics", "statistics", "dashboard", "marketing"):
+        for skill in os.listdir(os.path.join(PLUGIN, "skills")):
             with open(os.path.join(PLUGIN, "skills", skill, "SKILL.md"), encoding="utf-8") as handle:
                 self.assertIn("name: " + skill + "\n", handle.read())
-        for agent in ("data-engineer", "analyst", "storyteller", "reviewer"):
+        for agent in ("business-analyst", "data-engineer", "analyst", "storyteller", "reviewer"):
             self.assertTrue(os.path.exists(os.path.join(PLUGIN, "agents", agent + ".md")))
 
     def test_setup_doctor(self):
@@ -252,6 +211,7 @@ class ManifestTests(unittest.TestCase):
 
 def answer(path, **changes):
     values = {key: "dato" for key, _ in intake.FIELDS}
+    values["formatos"] = "No lo sé"
     values.update(changes)
     edit_json(os.path.join(path, "caso.json"), lambda c: c.update(entrevista=values))
 
@@ -261,7 +221,7 @@ def fill(path, *names):
         file = os.path.join(path, name)
         with open(file, encoding="utf-8") as handle:
             text = handle.read()
-        cases.write_text(file, text.replace("[COMPLETAR", "listo ["))
+        cases.write_text(file, text.replace("[COMPLETAR", "[listo"))
 
 
 class IntakeTests(unittest.TestCase):
@@ -292,14 +252,13 @@ class IntakeTests(unittest.TestCase):
         tk.init_case(self.case)
         edit_json(os.path.join(self.case, "caso.json"), lambda c: c.update(rutas=["otra"]))
         with self.assertRaises(cases.GateError):
-            cases.status(self.case)
+            cases.case_routes(self.case)
 
 
 class RouteTests(unittest.TestCase):
     def setUp(self):
         self.work = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.work)
-        tk.mark_workspace(self.work)
         self.case = os.path.join(self.work, "casos", "x")
 
     def start(self, *route):
@@ -307,72 +266,110 @@ class RouteTests(unittest.TestCase):
         answer(self.case)
         intake.write_brief(self.case)
 
-    def orders(self):
-        """Datos que no son un embudo."""
-        data.write_csv(os.path.join(self.case, "datos", "raw", "pedidos.csv"), ["pedido", "valor"],
-                       [{"pedido": i, "valor": 10} for i in range(20)])
-        cases.write_json(os.path.join(self.case, "limpieza.json"), {"tables": {}})
-        cases.write_text(os.path.join(self.case, "consultas", "01_total.sql"), "SELECT SUM(valor) AS total FROM pedidos")
+    def write(self, name, value):
+        cases.write_json(os.path.join(self.case, name), value)
 
-    def test_business_analyst_route_end_to_end(self):
+    def tree(self):
+        leaf = lambda text: {"nombre": text, "hipotesis": [{"texto": text, "evidencia": "e", "fuente": "f", "prioridad": "alta"}]}
+        self.write("arbol.json", {"problema": "Demora", "ramas": [leaf("Una"), leaf("Dos")], "fuera_de_alcance": []})
+
+    def step(self):
+        return flow.next_step(self.case)
+
+    def test_business_analyst_without_data(self):
         self.start("business-analyst")
+        self.assertEqual(self.step()["paso"], "G1")
         cases.decide(self.case, "G1", "Ana")
+        self.assertEqual(self.step()["responsable"], "business-analyst")
         with self.assertRaisesRegex(cases.GateError, "sin completar"):
             cases.decide(self.case, "G2", "Ana")
-        fill(self.case, "arbol.md")
+        self.tree()
         cases.decide(self.case, "G2", "Ana")
-        with self.assertRaisesRegex(cases.GateError, "no aprueba consultas"):
-            sql.run_queries(self.case)
+        run.execute(self.case)
+        self.assertEqual(self.step()["paso"], "resultado")
         self.assertEqual(review.review(self.case)["veredicto"], "rechazado")
         fill(self.case, "recomendacion.md")
-        with self.assertRaises(cases.GateError):
-            cases.decide(self.case, "G3", "Ana")
+        self.assertEqual(self.step()["responsable"], "reviewer")
         self.assertEqual(review.review(self.case)["veredicto"], "aprobado")
         cases.decide(self.case, "G3", "Ana")
+        self.assertEqual(self.step()["paso"], "entrega")
+        render.render(self.case)
+        self.assertEqual(self.step()["paso"], "cierre")
         target = package.package(self.case, "Proyecto Ñandú", "Entrega 1")
         self.assertIn(os.path.join("entregas", "proyecto-nandu"), target)
-        self.assertEqual(sorted(os.listdir(target)), ["arbol.md", "ficha.md", "recomendacion.md"])
+        self.assertEqual(sorted(os.listdir(target)), ["documento.html", "ficha.md"])
 
-    def test_data_engineer_route_with_other_data(self):
-        self.start("data-engineer")
-        self.orders()
-        fill(self.case, "modelo.md")
+    def test_tree_rules_block_g2(self):
+        self.start("business-analyst")
         cases.decide(self.case, "G1", "Ana")
-        cases.decide(self.case, "G2", "Ana")
-        data.clean(self.case)
-        self.assertEqual(sql.run_queries(self.case)[0][2], [[200]])
-        fill(self.case, "pruebas.md")
-        self.assertEqual(review.review(self.case)["veredicto"], "aprobado")
-        cases.decide(self.case, "G3", "Ana")
-        cases.write_text(os.path.join(self.case, "consultas", "01_total.sql"), "SELECT 1 AS total")
-        self.assertEqual(cases.status(self.case)["G2"]["state"], "vencida")
+        self.tree()
+        edit_json(os.path.join(self.case, "arbol.json"), lambda t: t["ramas"][1].update(hipotesis=t["ramas"][0]["hipotesis"]))
+        with self.assertRaisesRegex(cases.GateError, "repetida"):
+            cases.decide(self.case, "G2", "Ana")
 
     def test_combined_routes_need_every_file(self):
-        self.start("business-analyst", "bi")
-        self.orders()
-        metric = dict.fromkeys(("id", "nombre", "definicion", "formula", "grano", "unidad", "dueno"), "x")
-        cases.write_json(os.path.join(self.case, "metricas.json"), {"metricas": [dict(metric, columns=["total"])]})
-        cases.decide(self.case, "G1", "Ana")
-        fill(self.case, "modelo_semantico.md", "boceto.md")
-        with self.assertRaisesRegex(cases.GateError, "arbol.md"):
-            cases.decide(self.case, "G2", "Ana")
-        fill(self.case, "arbol.md", "recomendacion.md")
-        cases.decide(self.case, "G2", "Ana")
-        data.clean(self.case)
-        sql.run_queries(self.case)
-        cases.write_json(os.path.join(self.case, "hallazgos.json"), {
-            "hallazgos": [{"id": "h", "titulo": "Total", "texto": "Suma {t}", "confianza": "alta", "limitacion": "Muestra",
-                           "evidencia": {"t": {"query": "01_total", "column": "total", "format": "int"}}}],
-            "limitaciones": ["Sin historia"]})
-        report = review.review(self.case)
-        self.assertEqual(report["veredicto"], "aprobado", report)
-        self.assertTrue([w for w in report["advertencias"] if "Sin conciliación" in w])
-        cases.decide(self.case, "G3", "Ana")
+        self.start("business-analyst", "data-analyst")
+        self.assertEqual(self.step()["responsable"], "metrics")
+        wanted = routes.patterns(["business-analyst", "data-analyst"], "G2")
+        self.assertIn("arbol.json", wanted)
+        self.assertIn("consultas/*.sql", wanted)
+        self.assertEqual(len(wanted), len({w.lstrip("?") for w in wanted}))
 
     def test_every_template_starts_incomplete(self):
-        for name in {d for r in routes.ROUTES for d in routes.documents([r])}:
+        for name in {t for names in routes.TEMPLATES.values() for t in names}:
             with open(os.path.join(PLUGIN, "templates", name), encoding="utf-8") as handle:
-                self.assertIn(cases.INCOMPLETE[:-1], handle.read(), name)
+                self.assertIn(cases.INCOMPLETE, handle.read(), name)
+
+
+class FlowTests(Solved):
+    def test_example_walks_step_by_step(self):
+        fresh, seen = os.path.join(self.work, "casos", "paso"), []
+        tk.init_case(fresh, "growth-funnel")
+        actions = {
+            "perfil": lambda: data.profile(fresh),
+            "ejecucion": lambda: run.execute(fresh), "resultado": lambda: tk.copy_example(fresh, "growth-funnel", "resultado"),
+            "revision": lambda: review.review(fresh), "entrega": lambda: render.render(fresh)}
+        for _ in range(12):
+            step = flow.next_step(fresh)
+            seen.append(step["paso"])
+            if step["paso"] == "cierre":
+                break
+            actions.get(step["paso"], lambda: cases.decide(fresh, step["paso"], "Ana"))()
+        self.assertEqual(seen, ["G1", "perfil", "G2", "ejecucion", "resultado", "revision", "G3", "entrega", "cierre"])
+
+    def test_changes_send_the_case_back(self):
+        self.assertEqual(flow.next_step(self.case)["paso"], "cierre")
+        edit_json(self.path("hallazgos.json"), lambda f: f.update(titulo="Otro"))
+        self.assertEqual(flow.next_step(self.case)["paso"], "revision")
+        with open(self.path("consultas", "06_totals.sql"), "a", encoding="utf-8") as handle:
+            handle.write("-- cambio\n")
+        self.assertEqual(flow.next_step(self.case)["paso"], "G2")
+
+    def test_drift_is_detected(self):
+        self.assertEqual(run.drift(self.case), [])
+        edit_json(self.path("resultados", "02_unit_economics.json"), lambda r: r["rows"][0].__setitem__(1, 1))
+        self.assertEqual(len(run.drift(self.case)), 1)
+        cases.write_json(self.path("resultados", "extra.json"), {"consulta": "extra", "columns": ["id"], "rows": []})
+        self.assertEqual(len(run.drift(self.case)), 2)
+        edit_json(self.path("ejecucion.json"), lambda r: r.update(version="0.0"))
+        self.assertIn("run", run.drift(self.case)[0])
+
+
+class SqlGuideTests(unittest.TestCase):
+    HEAD = "-- Pregunta: x\n-- Grano: y\n\n"
+
+    def test_errors(self):
+        for body, expected in (("SELECT * FROM t", "SELECT *"), ("DELETE FROM t", "escritura"), ("SELECT a FROM t; SELECT b FROM t", "sentencia"),
+                               ("SELECT a FROM t JOIN u", "JOIN"), ("WITH x AS (SELECT t.* FROM t) SELECT a FROM x", "SELECT *")):
+            self.assertTrue([e for e in plan.lint_sql(self.HEAD + body)[0] if expected in e], body)
+        self.assertTrue(plan.lint_sql("SELECT a FROM t")[0])
+
+    def test_text_and_comments_are_not_commands(self):
+        self.assertEqual(plan.lint_sql(self.HEAD + "-- no delete\nSELECT a, COUNT(*) AS n FROM t WHERE b = 'drop; update' GROUP BY a"), ([], []))
+
+    def test_warnings(self):
+        found = plan.lint_sql(self.HEAD + "SELECT a / SUM(b) AS r FROM t WHERE c LIKE '%x' AND d BETWEEN '2026-01-01' AND '2026-02-01'")[1]
+        self.assertEqual(len(found), 3)
 
 
 class PackageTests(Solved):

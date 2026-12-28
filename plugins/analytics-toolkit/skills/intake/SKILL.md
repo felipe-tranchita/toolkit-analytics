@@ -1,28 +1,29 @@
 ---
 name: intake
-description: Entrevista previa de un caso de analytics-toolkit. Recoge decisión, audiencia, periodo, fuentes, permisos y criterio de éxito antes de desarrollar. Úsalo al empezar un caso, cuando el pedido sea vago o cuando pidan preparar un brief.
+description: Entrevista previa de un caso - decisión, audiencia, periodo, fuentes, permisos y criterio de éxito - y brief completo. Úsalo cuando start abra un caso, el pedido sea vago o pidan preparar un brief.
 ---
 
 # intake
 
-Objetivo: no escribir una consulta ni un documento con datos incompletos.
+Archivo: `caso.json` (se aprueba en G1)
 
 1. Lee lo que la persona ya dijo y llena `caso.json`. No preguntes lo que ya respondió.
-2. Pregunta solo lo que falte, en **máximo dos rondas de cinco preguntas**. Ofrece opciones cuando ayuden.
-   Prioriza: decisión y quién decide, pregunta, periodo y población, fuentes y permisos, formato y audiencia.
-3. Propón la ruta y confírmala en una frase (tabla de rutas en el skill `start`).
-4. Ejecuta `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tk.py" intake --case <caso>`. Lista lo que falta; si está completo,
-   escribe `brief.md`. Si cambias `caso.json` después, usa `--rewrite-brief`.
+2. Pregunta solo lo que falte, en **máximo dos rondas de cinco preguntas**, con opciones cuando ayuden. Prioriza decisión y
+   quién decide, pregunta, periodo y población, fuentes y permisos, formatos y audiencia.
+3. Ejecuta `tk intake --case <caso>`: lista lo que falta y, si está completo, escribe `brief.md`. Si cambias `caso.json`
+   después, usa `--rewrite-brief`.
 
-## `caso.json`
+## Campos
 
 `rutas`: una o más de `data-analyst`, `data-engineer`, `business-analyst`, `bi`.
-`entrevista`: `decision, decide, pregunta, audiencia, formato_entrega, periodo, poblacion, fuentes, permisos,
-sensibilidad, criterio_exito, fecha`.
+`entrevista`: `decision, decide, pregunta, audiencia, formatos, periodo, poblacion, fuentes, permisos, sensibilidad,
+criterio_exito, fecha`.
+
+`formatos` es una lista con `tablero` (rutas `data-analyst` y `bi`), `one_pager`, `presentacion`, `mensaje`, `documento` o
+`excel`. Con «No lo sé» se usa el de la ruta.
 
 ## Reglas
 
-- «No lo sé» es una respuesta válida. Escríbela como `No lo sé: <supuesto que se usará>`; queda visible en el brief.
-- No rellenes un campo por tu cuenta. Si propones un valor, la persona lo confirma antes de G1.
+- «No lo sé» es válido: `No lo sé: <supuesto que se usará>`. Queda visible en el brief y en la entrega.
+- No rellenes un campo por tu cuenta. Si propones un valor, la persona lo confirma.
 - Si la fuente tiene datos personales, pide una versión agregada o sin identificadores.
-- G1 no se puede aprobar mientras falte un campo.
