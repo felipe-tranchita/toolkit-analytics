@@ -108,6 +108,7 @@ class ConnectTests(unittest.TestCase):
             self.assertIn("credencial", found[0])
             self.assertNotIn("hola123", " ".join(found))
 
+    @unittest.skipIf(os.name == "nt", "el programa simulado es un script de Unix")
     def test_postgresql_runs_in_a_read_only_transaction(self):
         calls = self.fake("psql")
         self.declare(motor="postgresql", servicio="ventas_lectura", segundos=5)
@@ -118,6 +119,7 @@ class ConnectTests(unittest.TestCase):
                          ["BEGIN TRANSACTION READ ONLY", "SET LOCAL statement_timeout = 5000", "ROLLBACK"])
         self.assertIn("LIMIT 200001", " ".join(steps))
 
+    @unittest.skipIf(os.name == "nt", "el programa simulado es un script de Unix")
     def test_bigquery_checks_cost_first(self):
         calls = self.fake("bq", dry="this query will process 5000000000 bytes of data.")
         self.declare(motor="bigquery", proyecto="p")

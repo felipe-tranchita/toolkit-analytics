@@ -90,7 +90,7 @@ Abre una sesión nueva para que carguen los skills y hooks.
 - El hook es una red de seguridad por patrones, no un aislamiento. Usa un usuario de solo lectura en tus bases.
 - Los bloqueos solo actúan en carpetas con la marca `.analytics-toolkit`.
 - Las compuertas estadísticas reducen los falsos hallazgos, no los eliminan.
-- Probado en macOS con Python 3.9. No probado en Linux ni Windows.
+- Las pruebas corren en Linux, macOS y Windows, con Python 3.8 y 3.14. El uso con Claude Code solo se ha ensayado en macOS.
 
 ## Desarrollo
 
@@ -98,6 +98,6 @@ Abre una sesión nueva para que carguen los skills y hooks.
 python3 tests/run_all.py
 ```
 
-Si cambias un ejemplo o el dibujo: `python3 tests/build_examples.py`.
+GitHub las repite en cada solicitud y en `main`. Si cambias un ejemplo o el dibujo: `python3 tests/build_examples.py`.
 
 Documentos: [SPEC](docs/SPEC.md) · [Plan](docs/PLAN.md) · [Decisiones](docs/decisiones.md) · [Fuentes](docs/fuentes.md) · [Guion de demo](docs/demo.md)

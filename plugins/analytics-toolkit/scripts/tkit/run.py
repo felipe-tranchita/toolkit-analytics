@@ -1,5 +1,7 @@
 """Ejecución única del plan aprobado. La revisión la repite en memoria y compara: así se detecta cualquier desvío."""
 import datetime
+import json
+import math
 import os
 
 from . import VERSION
@@ -13,6 +15,27 @@ from .sql import query_results
 from .stats import analyze
 
 RUN_FILE = "ejecucion.json"
+
+
+def stable(value):
+    """Redondea a 12 cifras: las últimas cambian entre versiones de Python y sistemas, y con ellas la huella aprobada."""
+    if isinstance(value, float):
+        return round(float("{:.12g}".format(value)), 12) if math.isfinite(value) else value
+    if isinstance(value, dict):
+        return {k: stable(v) for k, v in value.items()}
+    return [stable(v) for v in value] if isinstance(value, (list, tuple)) else value
+
+
+def same(one, two):
+    """Igualdad de resultados que tolera el error de redondeo de la máquina, nada más."""
+    numbers = [isinstance(v, (int, float)) and not isinstance(v, bool) for v in (one, two)]
+    if all(numbers):
+        return one == two or math.isclose(one, two, rel_tol=1e-9, abs_tol=1e-9)
+    if isinstance(one, dict) and isinstance(two, dict):
+        return one.keys() == two.keys() and all(same(one[k], two[k]) for k in one)
+    if isinstance(one, list) and isinstance(two, list):
+        return len(one) == len(two) and all(map(same, one, two))
+    return one == two
 
 
 def compute(case):
@@ -32,7 +55,7 @@ def compute(case):
             results["arbol_decision"] = tree_result(spec["arbol_decision"])
         if spec.get("sensibilidad"):
             results["sensibilidad"] = sensitivity(spec)
-    return clean, log, results
+    return clean, log, stable(results)
 
 
 def execute(case):
@@ -67,8 +90,6 @@ def drift(case):
     stored = {os.path.splitext(os.path.basename(p))[0]: read_json(os.path.join(case, p)) for p in find(case, "resultados/*.json")}
     found = ["{}: falta el resultado".format(n) for n in expected if n not in stored]
     found += ["{}: resultado que ningún plan aprobado produce".format(n) for n in stored if n not in expected]
-    # Ida y vuelta por JSON para comparar lo mismo que se guardó.
-    import json
     found += ["{}: el resultado guardado no coincide con repetir el plan".format(n) for n in expected
-              if n in stored and json.loads(json.dumps(expected[n])) != stored[n]]
+              if n in stored and not same(json.loads(json.dumps(expected[n])), stored[n])]
     return found

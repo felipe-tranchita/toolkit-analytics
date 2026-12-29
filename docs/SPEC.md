@@ -1,7 +1,7 @@
 # SPEC 1.2: toolkit-analytics
 
 Versión 1.2, 2026-12-28. **Estado: aprobada; fases A a F desarrolladas, falta el ensayo con el plugin instalado.** Lo que
-cambió respecto a este texto está en las decisiones D23 a D35. La v0.2 queda en el historial de git
+cambió respecto a este texto está en las decisiones D23 a D38. La v0.2 queda en el historial de git
 (primer commit). El avance está en [`PLAN.md`](PLAN.md) y las decisiones en [`decisiones.md`](decisiones.md).
 
 ## 1. Qué cambia

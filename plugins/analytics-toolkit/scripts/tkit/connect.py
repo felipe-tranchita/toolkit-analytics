@@ -93,6 +93,8 @@ def _command(program, arguments, seconds, extra=None):
     path = shutil.which(program)
     if not path:
         raise GateError("No encuentro '{}'. Instálalo con permiso de la persona, o exporta el CSV a datos/raw".format(program))
+    if path.lower().endswith((".cmd", ".bat")):
+        raise GateError("En Windows '{}' es un script que altera la consulta: exporta el CSV a datos/raw".format(program))
     try:
         done = subprocess.run([path] + arguments, env=dict(os.environ, **(extra or {})), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, timeout=seconds, encoding="utf-8")
