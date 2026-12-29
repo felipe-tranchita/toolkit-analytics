@@ -5,6 +5,7 @@ import itertools
 import os
 import re
 import unittest
+from xml.etree import ElementTree
 
 import build_examples
 from helpers import PLUGIN
@@ -160,6 +161,13 @@ class Repository(unittest.TestCase):
         for path in glob.glob(os.path.join(REPO, "**", "*.*"), recursive=True):
             if path.endswith((".md", ".py", ".json", ".sql", ".html", ".svg")) and "test_coherence" not in path:
                 self.assertIsNone(pattern.search(cases.read_text(path)), path)
+
+    def test_readme_images_exist_and_are_accessible(self):
+        images = re.findall(r"!\[([^\]]+)\]\(([^)]+)\)", cases.read_text(os.path.join(REPO, "README.md")))
+        self.assertTrue(images)
+        for alt, name in images:
+            root = ElementTree.parse(os.path.join(REPO, name)).getroot()
+            self.assertEqual([t for t in ("title", "desc") if root.find("{http://www.w3.org/2000/svg}" + t) is None], [], alt)
 
     def test_no_user_output_is_tracked(self):
         tracked = private.exposed(REPO)
