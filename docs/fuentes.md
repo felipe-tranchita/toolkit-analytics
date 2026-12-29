@@ -51,5 +51,10 @@ de guías o libros), *convención propia* (decisión del toolkit, se ajusta con 
 | `skills/cs-ops` | Definiciones de servicio y reductores | Uso extendido del sector, sin fuente formal localizada | Práctica profesional |
 | `skills/finance` | Precio, volumen y mezcla; variación con la misma regla contable | Uso extendido en finanzas, sin fuente formal consultada | Práctica profesional |
 | `skills/marketing` | Trampas de CAC, LTV y cohortes | Uso extendido en Growth, sin fuente formal consultada | Práctica profesional |
+| Fichas de métricas | Cinco categorías de Growth | [Kissmetrics, *Growth metrics*](https://kissmetrics.io/blog/growth-metrics-key-metrics-you-need-to-know), guía de un proveedor | Práctica profesional |
+| Fichas de métricas | Fórmulas | Definiciones de uso extendido; cada una trae un ejemplo que las pruebas recalculan | Práctica profesional |
+| Fichas de métricas | Referencias de valor (LTV:CAC, payback, NRR, crecimiento) | Citadas por Kissmetrics sin fuente primaria: orientativas | Convención propia |
+| Fichas de métricas | Burn multiple | David Sacks, *The Burn Multiple*, 2020; no consultado en esta revisión | Práctica profesional |
+| Fichas de métricas | NPS y regla del 40 | Reichheld, *The One Number You Need to Grow*, 2003; Brad Feld, 2015; no consultados en esta revisión | Práctica profesional |
 
 Enlaces y alcance de lectura de cada fuente: sección 10 de la [SPEC](SPEC.md).

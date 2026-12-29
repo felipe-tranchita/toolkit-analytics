@@ -65,6 +65,13 @@ Fuentes: code.claude.com/docs (plugins/manifest-reference, plugins/components, p
 | D37 | Los resultados se guardan con 12 cifras y se comparan con tolerancia de 1e-9. | Al correr en Python 3.8 y 3.14 cambiaba el último decimal, y con él la huella: un caso aprobado en un equipo parecía alterado en otro. |
 | D38 | GitHub Actions en Linux, macOS y Windows, con acciones fijadas por huella y permiso de solo lectura. | Detectó D37 en su primera ejecución. |
 
+## 2026-12-29. Catálogo de métricas
+
+| # | Decisión | Por qué |
+|---|---|---|
+| D39 | `docs/metrics_catalog.py` es la única fuente de las fichas de métricas de `marketing`, `finance` y `cs-ops`. | Una fórmula se escribe una vez y una prueba la recalcula. |
+| D40 | Las referencias de valor se marcan como orientativas cuando no hay fuente primaria. | No presentar una convención como medición. |
+
 ## Abiertas
 
 Paso a público, idioma de la documentación pública y licencia (SPEC 1.2, sección 15).

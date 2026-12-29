@@ -100,4 +100,4 @@ python3 tests/run_all.py
 
 GitHub las repite en cada solicitud y en `main`. Si cambias un ejemplo o el dibujo: `python3 tests/build_examples.py`.
 
-Documentos: [SPEC](docs/SPEC.md) · [Plan](docs/PLAN.md) · [Decisiones](docs/decisiones.md) · [Fuentes](docs/fuentes.md) · [Guion de demo](docs/demo.md)
+Documentos: [SPEC](docs/SPEC.md) · [Plan](docs/PLAN.md) · [Decisiones](docs/decisiones.md) · [Catálogo de métricas](docs/metricas.md) · [Fuentes](docs/fuentes.md) · [Guion de demo](docs/demo.md)
