@@ -82,13 +82,29 @@ class SegmentTests(unittest.TestCase):
         self.assertEqual((summary["k"], summary["apto"]), (3, 1))
         self.assertEqual(sum(r[1] for r in detail["rows"]), 180)
 
-    def test_groups_are_not_invented(self):
-        rng, passed = random.Random(9), 0
-        for seed in range(6):
-            blob = noise(seed, 120, ["a", "z"])
-            passed += models.kmeans([{"a": r["a"], "b": r["a"] + 0.5 * r["z"]} for r in blob], {"columns": ["a", "b"]})[0]["apto"]
-            passed += models.kmeans([{"a": rng.random(), "b": rng.random()} for _ in range(120)], {"columns": ["a", "b"]})[0]["apto"]
-        self.assertLessEqual(passed, 1)
+    def invented(self, kind, seeds):
+        """Cuántas veces ve grupos donde no los hay."""
+        passed = 0
+        for seed in seeds:
+            if kind == "nube":
+                rows = [{"a": r["a"], "b": r["a"] + 0.5 * r["z"]} for r in noise(seed, 120, ["a", "z"])]
+            else:
+                rng = random.Random(seed)
+                rows = [{"a": rng.random(), "b": rng.random()} for _ in range(120)]
+            passed += models.kmeans(rows, {"columns": ["a", "b"]})[0]["apto"]
+        return passed
+
+    def test_one_cloud_is_not_split(self):
+        self.assertEqual(self.invented("nube", range(3)), 0)
+
+    def test_another_cloud_is_not_split(self):
+        self.assertEqual(self.invented("nube", range(3, 6)), 0)
+
+    def test_uniform_points_are_not_split(self):
+        self.assertEqual(self.invented("uniforme", range(3)), 0)
+
+    def test_more_uniform_points_are_not_split(self):
+        self.assertEqual(self.invented("uniforme", range(3, 6)), 0)
 
     def test_skewed_values_must_be_transformed(self):
         rng = random.Random(4)

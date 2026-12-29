@@ -56,6 +56,13 @@ Fuentes: code.claude.com/docs (plugins/manifest-reference, plugins/components, p
 | D33 | `storyteller` y `bi-developer` usan `sonnet`; corrige D21. | Redactan y diseñan, no es una tarea mecánica. |
 | D34 | Sin PowerPoint por ahora. | Exige una dependencia; el HTML se imprime a PDF. |
 
+## 2026-12-28. Auditoría del repositorio
+
+| # | Decisión | Por qué |
+|---|---|---|
+| D35 | Cada carpeta privada lleva su propio `.gitignore` con `*`. Se elimina `tk protect`. | Un caso creado fuera de `casos/` quedaba visible para git, y la protección dependía de pedir permiso para editar un archivo ajeno. |
+| D36 | `tk init` exige una carpeta nueva o vacía. | El `.gitignore` propio no debe ocultar trabajo que no es del toolkit. |
+
 ## Abiertas
 
 Paso a público, idioma de la documentación pública y licencia (SPEC 1.2, sección 15).

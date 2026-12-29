@@ -5,7 +5,7 @@ description: Elige la gráfica correcta, define la marca y crea diagramas ejecut
 
 # visual-design
 
-Archivos: `diagramas/*.json` (G3), `marca.json`
+Archivos: `diagramas/*.json` (G3), `casos/marca.json`
 
 Es la única fuente de reglas visuales del toolkit. Los demás skills la citan; no la repiten.
 
@@ -15,7 +15,7 @@ Es la única fuente de reglas visuales del toolkit. Los demás skills la citan; 
 
 ## Marca
 
-`marca.json` en la carpeta de trabajo, o en el caso si es distinta. Todo es opcional:
+`casos/marca.json` para todos los casos, o `marca.json` dentro de uno si es distinta. Todo es opcional:
 `nombre`, `tipografia`, `colores{fondo, superficie, texto, texto_suave, linea, principal, neutro, positivo, alerta, negativo}` y
 `series[]` (hasta tres). El toolkit rechaza una marca sin contraste: 4,5:1 en texto y 3:1 en marcas.
 
