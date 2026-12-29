@@ -62,6 +62,8 @@ Fuentes: code.claude.com/docs (plugins/manifest-reference, plugins/components, p
 |---|---|---|
 | D35 | Cada carpeta privada lleva su propio `.gitignore` con `*`. Se elimina `tk protect`. | Un caso creado fuera de `casos/` quedaba visible para git, y la protección dependía de pedir permiso para editar un archivo ajeno. |
 | D36 | `tk init` exige una carpeta nueva o vacía. | El `.gitignore` propio no debe ocultar trabajo que no es del toolkit. |
+| D37 | Los resultados se guardan con 12 cifras y se comparan con tolerancia de 1e-9. | Al correr en Python 3.8 y 3.14 cambiaba el último decimal, y con él la huella: un caso aprobado en un equipo parecía alterado en otro. |
+| D38 | GitHub Actions en Linux, macOS y Windows, con acciones fijadas por huella y permiso de solo lectura. | Detectó D37 en su primera ejecución. |
 
 ## Abiertas
 

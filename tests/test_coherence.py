@@ -14,7 +14,7 @@ import tk
 REPO = os.path.dirname(os.path.dirname(PLUGIN))
 SKILLS = {os.path.basename(os.path.dirname(p)): cases.read_text(p) for p in glob.glob(os.path.join(PLUGIN, "skills", "*", "SKILL.md"))}
 AGENTS = {os.path.basename(p)[:-3]: cases.read_text(p) for p in glob.glob(os.path.join(PLUGIN, "agents", "*.md"))}
-GUIDES = sorted(os.path.relpath(p, PLUGIN) for f in ("skills/**/*.md", "agents/*.md", "rules/*.md") for p in glob.glob(os.path.join(PLUGIN, f), recursive=True))
+GUIDES = sorted(os.path.relpath(p, PLUGIN).replace(os.sep, "/") for f in ("skills/**/*.md", "agents/*.md", "rules/*.md") for p in glob.glob(os.path.join(PLUGIN, f), recursive=True))
 DOMAINS = {"marketing", "cs-ops", "finance"}
 STOP = set("de la el los las un una y o a en con para por que se si del al lo su cuando usa usalo pidan the skill ya no es son como sobre".split())
 
@@ -178,7 +178,10 @@ class Repository(unittest.TestCase):
             with self.subTest(name):
                 folder = os.path.join(build_examples.TARGET, name)
                 current = {f: cases.read_text(os.path.join(folder, f)) for f in cases.find(folder, "**")}
-                self.assertTrue(build_examples.outputs(name) == current, "ejecuta: python3 tests/build_examples.py")
+                fresh = build_examples.outputs(name)
+                changed = [(f, a[:300], b[:300]) for f in sorted(set(fresh) | set(current))
+                           for a, b in itertools.zip_longest(current.get(f, "").splitlines(), fresh.get(f, "").splitlines(), fillvalue="") if a != b]
+                self.assertEqual(changed[:3], [], "ejecuta: python3 tests/build_examples.py")
 
     def test_every_route_has_a_solved_example(self):
         used = {r for name in tk.example_names() for r in cases.case_routes(os.path.join(tk.EXAMPLES, name))}

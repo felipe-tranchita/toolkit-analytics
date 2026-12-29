@@ -18,7 +18,7 @@ fuente se consulta una vez.
 | `postgresql` | `servicio` | `psql` y un servicio en `~/.pg_service.conf` | Transacción de solo lectura y tiempo límite |
 | `bigquery` | `proyecto`, `maximo_gb` (1 si falta) | `bq` con la sesión de la persona | Simulacro de costo antes y tope de bytes facturados |
 
-**Databricks, Snowflake y otros:** la persona exporta el CSV desde su herramienta. Guarda el SQL usado junto al caso.
+**BigQuery en Windows, Databricks, Snowflake y otros:** la persona exporta el CSV desde su herramienta. Guarda el SQL usado junto al caso.
 
 ## Reglas
 

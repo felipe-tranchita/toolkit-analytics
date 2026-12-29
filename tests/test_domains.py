@@ -27,6 +27,15 @@ class StaffingExample(Solved):
         self.assertIn("Ningún visual ni relato usa un modelo que no validó", failed)
         self.assertIn("Resultados idénticos al repetir el plan aprobado", failed)
 
+    def test_machine_rounding_is_not_drift_but_a_real_change_is(self):
+        path = self.path("resultados", "02_hora.json")
+        result = cases.read_json(path)
+        column, original = result["columns"].index("hour_share"), result["rows"][0][:]
+        for factor, expected in ((1 + 1e-13, []), (1.0001, ["02_hora: el resultado guardado no coincide con repetir el plan"])):
+            result["rows"][0][column] = original[column] * factor
+            cases.write_json(path, result)
+            self.assertEqual(run.drift(self.case), expected)
+
     def test_changing_the_service_target_needs_approval(self):
         edit_json(self.path("metricas.json"), lambda m: m["parametros"].update(nivel_servicio=0.95))
         self.assertEqual(flow.next_step(self.case)["paso"], "G1")
