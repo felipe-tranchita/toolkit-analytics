@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="t d">
+<title id="t">Cómo trabaja analytics-toolkit</title>
+<desc id="d">El pedido pasa por entrevista, plan, ejecución, revisión y entregables. Una persona aprueba cuatro compuertas: G1 pregunta y definiciones, G2 fuentes y plan, G3 hallazgos y límites, G4 envío externo. Sirve a Data Analyst, Data Engineer, Business Analyst y Business Intelligence.</desc>
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;text-anchor:middle}
+.title{font-size:22px;font-weight:700;fill:#14202e;text-anchor:start}.sub{font-size:14px;fill:#4a5868;text-anchor:start}
+.n{font-size:15px;font-weight:600;fill:#14202e}.s{font-size:12px;fill:#4a5868}
+.g{font-size:17px;font-weight:700;fill:#8a5300}.gn{font-size:13px;font-weight:600;fill:#8a5300}.r{font-size:14px;font-weight:600;fill:#1f5fbf}
+.line{fill:none;stroke:#8c99a8;stroke-width:1.5}.hl{fill:none;stroke-width:3;opacity:0}
+#h0{animation:h0 15.0s infinite}@keyframes h0{0%,0.0%{opacity:0}1.0%,8.7%{opacity:1}10.2%,100%{opacity:0}}
+#h1{animation:h1 15.0s infinite}@keyframes h1{0%,8.6%{opacity:0}9.7%,17.3%{opacity:1}18.8%,100%{opacity:0}}
+#h2{animation:h2 15.0s infinite}@keyframes h2{0%,17.2%{opacity:0}18.3%,26.0%{opacity:1}27.5%,100%{opacity:0}}
+#k2{animation:k2 15.0s infinite}@keyframes k2{0%,24.0%{opacity:0}26.0%,96%{opacity:1}100%{opacity:0}}
+#h3{animation:h3 15.0s infinite}@keyframes h3{0%,25.9%{opacity:0}27.0%,34.7%{opacity:1}36.2%,100%{opacity:0}}
+#h4{animation:h4 15.0s infinite}@keyframes h4{0%,34.6%{opacity:0}35.7%,43.3%{opacity:1}44.8%,100%{opacity:0}}
+#k4{animation:k4 15.0s infinite}@keyframes k4{0%,41.3%{opacity:0}43.3%,96%{opacity:1}100%{opacity:0}}
+#h5{animation:h5 15.0s infinite}@keyframes h5{0%,43.2%{opacity:0}44.3%,52.0%{opacity:1}53.5%,100%{opacity:0}}
+#h6{animation:h6 15.0s infinite}@keyframes h6{0%,51.9%{opacity:0}53.0%,60.7%{opacity:1}62.2%,100%{opacity:0}}
+#h7{animation:h7 15.0s infinite}@keyframes h7{0%,60.6%{opacity:0}61.7%,69.3%{opacity:1}70.8%,100%{opacity:0}}
+#k7{animation:k7 15.0s infinite}@keyframes k7{0%,67.3%{opacity:0}69.3%,96%{opacity:1}100%{opacity:0}}
+#h8{animation:h8 15.0s infinite}@keyframes h8{0%,69.2%{opacity:0}70.3%,78.0%{opacity:1}79.5%,100%{opacity:0}}
+#h9{animation:h9 15.0s infinite}@keyframes h9{0%,77.9%{opacity:0}79.0%,86.7%{opacity:1}88.2%,100%{opacity:0}}
+#k9{animation:k9 15.0s infinite}@keyframes k9{0%,84.7%{opacity:0}86.7%,96%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.hl,.ok{animation:none!important;opacity:0}}
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8c99a8"/></marker></defs>
+<rect x="1" y="1" width="958" height="418" rx="16" fill="#f7f9fc" stroke="#d5dce6"/>
+<text class="title" x="38" y="44">De la pregunta de negocio al entregable, con un solo toolkit.</text>
+<text class="sub" x="38" y="68">17 skills, 6 agentes y 79 métricas documentadas. El toolkit produce; tú decides.</text>
+<path class="line" d="M882 128H918Q930 128 930 140V185Q930 197 918 197H42Q30 197 30 209V250Q30 262 34 262" marker-end="url(#a)"/>
+<path class="line" d="M186 128H219" marker-end="url(#a)"/>
+<rect x="38" y="102" width="144" height="52" rx="10" fill="#fff" stroke="#c3ccd8"/>
+<text class="n" x="110" y="125">Pedido</text><text class="s" x="110" y="143">tu pregunta</text>
+<rect id="h0" class="hl" x="34" y="98" width="152" height="60" rx="13" stroke="#1f5fbf"/>
+<path class="line" d="M371 128H446" marker-end="url(#a)"/>
+<rect x="223" y="102" width="144" height="52" rx="10" fill="#fff" stroke="#c3ccd8"/>
+<text class="n" x="295" y="125">Entrevista</text><text class="s" x="295" y="143">decisión y fuentes</text>
+<rect id="h1" class="hl" x="219" y="98" width="152" height="60" rx="13" stroke="#1f5fbf"/>
+<path class="line" d="M514 128H589" marker-end="url(#a)"/>
+<circle cx="480" cy="128" r="28" fill="#fff4dc" stroke="#8a5300" stroke-width="2"/>
+<text class="g" x="480" y="134">G1</text>
+<circle id="h2" class="hl" cx="480" cy="128" r="34" stroke="#8a5300"/>
+<text class="gn" x="480" y="180">Pregunta y definiciones</text>
+<g id="k2" class="ok"><circle cx="502" cy="106" r="11" fill="#1a7040"/><path d="M496 106l4 4l7-8" fill="none" stroke="#fff" stroke-width="2.5"/></g>
+<path class="line" d="M741 128H816" marker-end="url(#a)"/>
+<rect x="593" y="102" width="144" height="52" rx="10" fill="#fff" stroke="#c3ccd8"/>
+<text class="n" x="665" y="125">Plan</text><text class="s" x="665" y="143">métodos y consultas</text>
+<rect id="h3" class="hl" x="589" y="98" width="152" height="60" rx="13" stroke="#1f5fbf"/>
+<circle cx="850" cy="128" r="28" fill="#fff4dc" stroke="#8a5300" stroke-width="2"/>
+<text class="g" x="850" y="134">G2</text>
+<circle id="h4" class="hl" cx="850" cy="128" r="34" stroke="#8a5300"/>
+<text class="gn" x="850" y="180">Fuentes y plan</text>
+<g id="k4" class="ok"><circle cx="872" cy="106" r="11" fill="#1a7040"/><path d="M866 106l4 4l7-8" fill="none" stroke="#fff" stroke-width="2.5"/></g>
+<path class="line" d="M186 262H219" marker-end="url(#a)"/>
+<rect x="38" y="236" width="144" height="52" rx="10" fill="#fff" stroke="#c3ccd8"/>
+<text class="n" x="110" y="259">Ejecución</text><text class="s" x="110" y="277">solo lectura</text>
+<rect id="h5" class="hl" x="34" y="232" width="152" height="60" rx="13" stroke="#1f5fbf"/>
+<path class="line" d="M371 262H446" marker-end="url(#a)"/>
+<rect x="223" y="236" width="144" height="52" rx="10" fill="#fff" stroke="#c3ccd8"/>
+<text class="n" x="295" y="259">Revisión</text><text class="s" x="295" y="277">se recalcula</text>
+<rect id="h6" class="hl" x="219" y="232" width="152" height="60" rx="13" stroke="#1f5fbf"/>
+<path class="line" d="M514 262H589" marker-end="url(#a)"/>
+<circle cx="480" cy="262" r="28" fill="#fff4dc" stroke="#8a5300" stroke-width="2"/>
+<text class="g" x="480" y="268">G3</text>
+<circle id="h7" class="hl" cx="480" cy="262" r="34" stroke="#8a5300"/>
+<text class="gn" x="480" y="314">Hallazgos y límites</text>
+<g id="k7" class="ok"><circle cx="502" cy="240" r="11" fill="#1a7040"/><path d="M496 240l4 4l7-8" fill="none" stroke="#fff" stroke-width="2.5"/></g>
+<path class="line" d="M741 262H816" marker-end="url(#a)"/>
+<rect x="593" y="236" width="144" height="52" rx="10" fill="#fff" stroke="#c3ccd8"/>
+<text class="n" x="665" y="259">Entregables</text><text class="s" x="665" y="277">tablero y one pager</text>
+<rect id="h8" class="hl" x="589" y="232" width="152" height="60" rx="13" stroke="#1f5fbf"/>
+<circle cx="850" cy="262" r="28" fill="#fff4dc" stroke="#8a5300" stroke-width="2"/>
+<text class="g" x="850" y="268">G4</text>
+<circle id="h9" class="hl" cx="850" cy="262" r="34" stroke="#8a5300"/>
+<text class="gn" x="850" y="314">Envío externo</text>
+<g id="k9" class="ok"><circle cx="872" cy="240" r="11" fill="#1a7040"/><path d="M866 240l4 4l7-8" fill="none" stroke="#fff" stroke-width="2.5"/></g>
+<rect x="48" y="362" width="200" height="34" rx="17" fill="#e8eff9"/><text class="r" x="148" y="384">Data Analyst</text>
+<rect x="269" y="362" width="200" height="34" rx="17" fill="#e8eff9"/><text class="r" x="369" y="384">Data Engineer</text>
+<rect x="490" y="362" width="200" height="34" rx="17" fill="#e8eff9"/><text class="r" x="590" y="384">Business Analyst</text>
+<rect x="711" y="362" width="200" height="34" rx="17" fill="#e8eff9"/><text class="r" x="811" y="384">Business Intelligence</text>
+<text class="s" x="480" y="346">Una ruta para cada rol</text>
+</svg>

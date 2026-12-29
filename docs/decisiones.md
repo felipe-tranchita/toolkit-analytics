@@ -72,6 +72,13 @@ Fuentes: code.claude.com/docs (plugins/manifest-reference, plugins/components, p
 | D39 | `docs/metrics_catalog.py` es la única fuente de las fichas de métricas de `marketing`, `finance` y `cs-ops`. | Una fórmula se escribe una vez y una prueba la recalcula. |
 | D40 | Las referencias de valor se marcan como orientativas cuando no hay fuente primaria. | No presentar una convención como medición. |
 
+## 2026-12-29. Preparación para publicar
+
+| # | Decisión | Por qué |
+|---|---|---|
+| D41 | Licencia MIT. | Permite usar y modificar el toolkit conservando la autoría; aprobada por Felipe. |
+| D42 | La portada del README es un SVG animado. | GitHub no ejecuta HTML ni JavaScript en el README. |
+
 ## Abiertas
 
-Paso a público, idioma de la documentación pública y licencia (SPEC 1.2, sección 15).
+Paso a público e idioma de la documentación pública (SPEC 1.2, sección 15).

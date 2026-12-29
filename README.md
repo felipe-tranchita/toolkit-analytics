@@ -1,11 +1,10 @@
 # toolkit-analytics
 
-Plugin de Claude Code para Data Analyst, Data Engineer, Business Analyst y Business Intelligence. La IA hace los borradores y
-una persona aprueba cada paso que importa.
+**Un set de herramientas para producir más análisis con menos trabajo repetitivo.** Es un plugin de Claude Code para Data Analyst,
+Data Engineer, Business Analyst y Business Intelligence: 17 skills, 6 agentes y 79 métricas documentadas que llevan una pregunta
+de negocio hasta el tablero, el one pager o la presentación. El toolkit produce; tú decides en cuatro puntos de control.
 
-```
-pedido → entrevista → [G1] → plan → [G2] → ejecución → revisión → [G3] → entregables → [G4]
-```
+![Flujo del toolkit: pedido, entrevista, plan, ejecución, revisión y entregables, con cuatro compuertas que aprueba una persona](docs/assets/flow.svg)
 
 | Compuerta | Apruebas |
 |---|---|
@@ -91,6 +90,10 @@ Abre una sesión nueva para que carguen los skills y hooks.
 - Los bloqueos solo actúan en carpetas con la marca `.analytics-toolkit`.
 - Las compuertas estadísticas reducen los falsos hallazgos, no los eliminan.
 - Las pruebas corren en Linux, macOS y Windows, con Python 3.8 y 3.14. El uso con Claude Code solo se ha ensayado en macOS.
+
+## Licencia
+
+[MIT](LICENSE): puedes usarlo y modificarlo conservando el aviso de autoría.
 
 ## Desarrollo
 
