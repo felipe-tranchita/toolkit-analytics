@@ -1,7 +1,26 @@
+# Salidas de quien usa el toolkit dentro de este repositorio: solo en local
+casos/
+entregas/
+referencias/
+.analytics-toolkit
+
+# Datos y secretos: los ejemplos los generan desde una semilla, nunca se suben
+*.csv
+*.xlsx
+*.xls
+*.parquet
+*.db
+*.sqlite
+*.sqlite3
+*.pdf
+.env
+.env.*
+*.pem
+*.key
+
+# Entorno local
+.claude/settings.local.json
 __pycache__/
 *.pyc
+.venv/
 .DS_Store
-/casos/
-.analytics-toolkit
-/entregas/
-/referencias/

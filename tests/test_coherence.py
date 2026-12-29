@@ -1,4 +1,5 @@
 """Coherencia del toolkit: un responsable por archivo, sin solapamientos, sin referencias rotas ni nombres viejos."""
+import ast
 import glob
 import itertools
 import os
@@ -7,7 +8,7 @@ import unittest
 
 import build_examples
 from helpers import PLUGIN
-from tkit import case as cases, charts, connect, models, quality, routes, stats
+from tkit import case as cases, charts, connect, models, private, quality, routes, stats
 import tk
 
 REPO = os.path.dirname(os.path.dirname(PLUGIN))
@@ -29,8 +30,8 @@ def text(name):
 
 def declared(body, label):
     line = re.search(label + r":((?:.|\n)*?)(?:\n\n|\(se aprueba|$)", body)
-    # marca.json vive en la carpeta de trabajo y la comparten todos los casos: no pertenece a ninguno.
-    return {f for f in re.findall(r"`([^`]+)`", line.group(1)) if "." in f and f != "marca.json"} if line else set()
+    # casos/marca.json la comparten todos los casos: no pertenece a ninguno.
+    return {f for f in re.findall(r"`([^`]+)`", line.group(1)) if "." in f and f != "casos/marca.json"} if line else set()
 
 
 class Ownership(unittest.TestCase):
@@ -159,6 +160,18 @@ class Repository(unittest.TestCase):
         for path in glob.glob(os.path.join(REPO, "**", "*.*"), recursive=True):
             if path.endswith((".md", ".py", ".json", ".sql", ".html", ".svg")) and "test_coherence" not in path:
                 self.assertIsNone(pattern.search(cases.read_text(path)), path)
+
+    def test_no_user_output_is_tracked(self):
+        tracked = private.exposed(REPO)
+        self.assertEqual([f for f in tracked if re.search(r"(^|/)(casos|entregas|referencias|datos)/|\.(csv|xlsx?|parquet|db|sqlite3?|pdf|env|pem|key)$", f)], [])
+
+    def test_code_parses_on_the_oldest_supported_python(self):
+        for path in glob.glob(os.path.join(REPO, "**", "*.py"), recursive=True):
+            ast.parse(cases.read_text(path), feature_version=(3, 8))
+
+    def test_skill_cases_name_real_skills(self):
+        items = cases.read_json(os.path.join(REPO, "tests", "skill_cases.json"))
+        self.assertEqual({i["skill"] for i in items}, set(SKILLS))
 
     def test_published_examples_are_up_to_date(self):
         for name in tk.example_names():

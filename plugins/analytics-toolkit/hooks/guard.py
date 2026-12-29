@@ -23,6 +23,7 @@ SQL_WRITE = re.compile(
     r"update\s+\S+\s+set|alter\s+table|grant\s+|revoke\s+|create\s+or\s+replace)", re.I)
 DESTRUCTIVE = re.compile(
     r"\brm\s+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r|-r\s+-f|-f\s+-r)\b|git\s+reset\s+--hard|git\s+clean\s+-[a-z]*f", re.I)
+FORCE_ADD = re.compile(r"\bgit\b[^;&|]*\badd\b[^;&|]*\s(-[a-zA-Z]*f[a-zA-Z]*|--force)\b")
 EXTERNAL = re.compile(
     r"\bgit\s+push\b|\bgh\s+(repo\s+create|release\s+create|gist\s+create|pr\s+create)\b|"
     r"\bcurl\b[^|;&]*\s(-X\s*(POST|PUT|DELETE)|--data\S*|-d\s|-F\s|--form|-T\s|--upload-file)|"
@@ -51,6 +52,8 @@ def decide(tool, tool_input, cwd):
             return "deny", "Regla de solo lectura: no se ejecutan escrituras sobre fuentes de datos."
         if DESTRUCTIVE.search(command):
             return "deny", "Operación destructiva bloqueada por las reglas del toolkit."
+        if FORCE_ADD.search(command):
+            return "ask", "Esto agrega a git archivos ignorados: pueden ser datos o entregas privadas."
         if EXTERNAL.search(command):
             return "ask", "G4: esto envía o publica fuera de tu equipo. Apruébalo solo si es intencional."
         return None

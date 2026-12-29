@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tkit import case as cases  # noqa: E402
-from tkit import connect, data, flow, intake, package, plan, render, review, routes, run, samples  # noqa: E402
+from tkit import connect, data, flow, intake, package, plan, private, render, review, routes, run, samples  # noqa: E402
 
 PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXAMPLES = os.path.join(PLUGIN, "examples")
@@ -47,7 +47,10 @@ def init_case(path, example=None, with_results=False, route=None):
         raise cases.GateError("El caso ya existe: " + path + " (usa otra carpeta)")
     if example and example not in example_names():
         raise cases.GateError("Ejemplo desconocido: {}. Hay: {}".format(example, ", ".join(example_names())))
+    if os.path.isdir(path) and set(os.listdir(path)) - {".DS_Store"}:
+        raise cases.GateError("La carpeta " + path + " ya tiene archivos: usa una nueva, por ejemplo casos/<nombre>")
     os.makedirs(os.path.join(path, "entregables"), exist_ok=True)
+    private.shield(path)
     if example:
         copy_example(path, example, "plan")
         intake.write_brief(path)
@@ -134,11 +137,9 @@ def doctor(folder):
     import sqlite3
     print("SQLite {}: OK".format(sqlite3.sqlite_version))
     mark_workspace(folder)
-    os.makedirs(os.path.join(folder, "casos"), exist_ok=True)
+    private.shield_workspace(folder)
     print("Carpeta de trabajo: " + os.path.abspath(os.path.join(folder, "casos")))
-    exposed = package.missing_ignores(folder)
-    if exposed:
-        print("AVISO: git no ignora {}. Con permiso de la persona, ejecuta 'protect --dir'".format(", ".join(exposed)))
+    print(private.warning(folder, *private.FOLDERS) or "Datos y entregas: solo en este equipo, fuera de git")
     example = os.path.join(folder, "casos", "_ejemplo")
     board = os.path.join(example, "entregables", "tablero.html")
     if os.path.exists(example):
@@ -162,7 +163,6 @@ def build_parser():
         return item
 
     add("doctor", "revisa el equipo y genera el tablero de ejemplo").add_argument("--dir", default=".")
-    add("protect", "agrega las carpetas privadas al .gitignore").add_argument("--dir", default=".")
     item = add("init", "crea un caso", "--case")
     item.add_argument("--example", help="uno de: " + ", ".join(example_names()))
     item.add_argument("--with-results", action="store_true")
@@ -189,11 +189,12 @@ def build_parser():
 
 def dispatch(args):
     name = args.command
+    if name != "init" and os.path.exists(os.path.join(getattr(args, "case", ""), "caso.json")):
+        private.shield(args.case)  # cubre casos creados con versiones anteriores
+        if name in ("status", "package"):
+            print(private.warning(args.case) or "Caso fuera de git: solo en este equipo")
     if name == "doctor":
         doctor(args.dir)
-    elif name == "protect":
-        added = package.protect(args.dir)
-        print("Agregado a .gitignore: " + ", ".join(added) if added else "El .gitignore ya protege las carpetas")
     elif name == "init":
         init_case(args.case, args.example, args.with_results, args.route)
         print("Caso creado en " + args.case)

@@ -1,7 +1,7 @@
 """Siguiente paso del caso, deducido de los archivos. Evita que la orquestación dependa de la memoria del modelo."""
 import os
 
-from .case import GateError, case_formats, case_routes, find, fingerprint, gate_patterns, read_json, review_fingerprint, status, unfinished
+from .case import case_formats, case_routes, find, gate_patterns, read_json, review_fingerprint, status, unfinished
 from .connect import SOURCES, pending, source_problems
 from .intake import check
 from .routes import WRITERS, uses_data

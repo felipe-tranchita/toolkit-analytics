@@ -1,4 +1,4 @@
-"""Paquete final en entregas/<proyecto>/<fecha>_<nombre>/ y protección del .gitignore."""
+"""Paquete final en entregas/<proyecto>/<fecha>_<nombre>/."""
 import datetime
 import glob
 import os
@@ -8,9 +8,8 @@ import unicodedata
 
 from . import intake
 from .case import MARKER, GateError, read_json, require, status, write_text
+from .private import shield_workspace
 from .routes import ORDER
-
-PRIVATE_FOLDERS = ["casos/", "entregas/", "referencias/"]
 
 
 def slug(text):
@@ -39,6 +38,7 @@ def package(case, project, name):
     if not files:
         raise GateError("No hay entregables: ejecuta render antes de empaquetar")
     folder = "{}_{}".format(datetime.date.today().isoformat(), slug(name))
+    shield_workspace(workspace(case))
     base = os.path.join(workspace(case), "entregas", slug(project), folder)
     target, version = base, 1
     while os.path.exists(target):
@@ -66,26 +66,3 @@ def package(case, project, name):
         lines += ["", "**Uso interno.** Enviar o publicar este paquete requiere aprobar G4."]
     write_text(os.path.join(target, "ficha.md"), "\n".join(lines) + "\n")
     return target
-
-
-def missing_ignores(folder):
-    path = os.path.join(folder, ".gitignore")
-    present = set()
-    if os.path.exists(path):
-        with open(path, encoding="utf-8") as handle:
-            present = {line.strip().strip("/") for line in handle if not line.startswith("#")}
-    return [entry for entry in PRIVATE_FOLDERS if entry.strip("/") not in present]
-
-
-def protect(folder):
-    """Agrega las carpetas privadas al .gitignore sin tocar lo que ya tenga."""
-    missing = missing_ignores(folder)
-    if missing:
-        path, current = os.path.join(folder, ".gitignore"), ""
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as handle:
-                current = handle.read()
-        if current and not current.endswith("\n"):
-            current += "\n"
-        write_text(path, current + "# analytics-toolkit: datos y entregas privadas\n" + "\n".join(missing) + "\n")
-    return missing

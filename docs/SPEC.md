@@ -1,7 +1,7 @@
 # SPEC 1.2: toolkit-analytics
 
 Versión 1.2, 2026-12-28. **Estado: aprobada; fases A a F desarrolladas, falta el ensayo con el plugin instalado.** Lo que
-cambió respecto a este texto está en las decisiones D23 a D34. La v0.2 queda en el historial de git
+cambió respecto a este texto está en las decisiones D23 a D35. La v0.2 queda en el historial de git
 (primer commit). El avance está en [`PLAN.md`](PLAN.md) y las decisiones en [`decisiones.md`](decisiones.md).
 
 ## 1. Qué cambia
@@ -102,11 +102,10 @@ docs/fuentes.md                        # qué regla sale de qué fuente
 Carpeta de trabajo del usuario
 ├── casos/<caso>/                      # trabajo: datos, consultas, resultados, decisiones
 ├── entregas/<proyecto>/<fecha>_<nombre>/   # paquete final aprobado
-├── referencias/                       # libros y PDF propios
-└── marca.json
+└── referencias/                       # libros y PDF propios
 ```
 
-`setup` propone agregar `casos/`, `entregas/` y `referencias/` al `.gitignore` del usuario, con su permiso.
+`casos/`, `entregas/` y `referencias/` se ignoran solas en git (D35). `marca.json` va en `casos/`.
 
 ## 4. Orquestación
 

@@ -55,10 +55,19 @@ Abre una sesión nueva para que carguen los skills y hooks.
 ## Primeros pasos
 
 1. Abre Claude Code en una carpeta vacía y di **«Configura mi toolkit»**. Revisa Python, genera un tablero de ejemplo con
-   aprobaciones simuladas y ofrece proteger tus datos en el `.gitignore`.
+   aprobaciones simuladas y crea tus carpetas privadas.
 2. Describe tu pregunta de negocio. Claude elige la ruta y te entrevista.
 3. Copia tus datos (CSV o Excel) o declara una conexión, y aprueba cada compuerta cuando te la pida.
 4. Recibe el paquete en `entregas/<proyecto>/<fecha>_<nombre>/`, con una ficha de fuentes y aprobaciones.
+
+## Tus datos se quedan en tu equipo
+
+- `casos/`, `entregas/` y `referencias/` se crean con un `.gitignore` propio que ignora todo su contenido, incluso dentro de otro
+  repositorio. El toolkit no modifica tu `.gitignore`.
+- `doctor`, `status` y `package` preguntan a git qué ve y avisan si algo privado ya estaba en un repositorio.
+- El hook pide confirmación ante `git add -f`, `git push` y otros envíos.
+- **Claude sí lee** lo que necesita para trabajar: perfiles, muestras de filas y resultados. No uses datos que no puedas compartir con
+  ese servicio. Una carpeta sincronizada (iCloud, Drive, Dropbox) también saca copias de tu equipo.
 
 ## Contenido
 

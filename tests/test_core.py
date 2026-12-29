@@ -398,14 +398,6 @@ class PackageTests(Solved):
         cases.write_text(self.path("entregables", "sub", "one_pager.svg"), "<svg/>")
         self.assertEqual(cases.status(self.case)["G4"]["state"], "vencida")
 
-    def test_protect_keeps_the_existing_gitignore(self):
-        path = os.path.join(self.work, ".gitignore")
-        cases.write_text(path, "/casos/\n*.log")
-        self.assertEqual(package.protect(self.work), ["entregas/", "referencias/"])
-        self.assertEqual(package.protect(self.work), [])
-        with open(path, encoding="utf-8") as handle:
-            self.assertTrue(handle.read().startswith("/casos/\n*.log\n#"))
-
 
 class GuidelineTests(unittest.TestCase):
     def test_every_rule_and_skill_declares_its_source(self):

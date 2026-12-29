@@ -1,7 +1,7 @@
 """Modelo de datos (Data Engineer) y modelo semántico (BI): reglas comprobables y documentos."""
 import os
 
-from .case import GateError, find, read_json, write_text
+from .case import find, read_json, write_text
 from .evidence import fmt
 from .sql import NAME, load_result
 from .theme import esc, table
