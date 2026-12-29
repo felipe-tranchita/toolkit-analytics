@@ -12,6 +12,16 @@ Conocimiento de dominio: no escribe archivos. Aporta definiciones a `metrics` y 
 Acuerda moneda y tipo de cambio, criterio de caja o devengo, con o sin impuestos, y si el periodo está cerrado. Presupuesto y real
 deben usar la misma regla; si no, la diferencia es contable y no de negocio.
 
+## Fichas
+
+Abre solo la ficha que necesites.
+
+| Tema | Ficha |
+|---|---|
+| Márgenes, EBITDA, punto de equilibrio, regla del 40 | `references/profitability.md` |
+| Variación, cumplimiento, precio, volumen y mezcla | `references/budget.md` |
+| Flujo de caja, burn, runway, DSO, DPO, capital de trabajo | `references/cash.md` |
+
 ## Definiciones de partida
 
 | Métrica | Se define con | Trampa |

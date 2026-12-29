@@ -7,6 +7,17 @@ description: Métricas y dimensionamiento de soporte y Customer Success - SLA, C
 
 Conocimiento de dominio: no escribe archivos. Aporta definiciones a `metrics` y métodos a `statistics`.
 
+## Fichas
+
+Abre solo la ficha que necesites.
+
+| Tema | Ficha |
+|---|---|
+| SLA, respuesta, abandono, FCR, reapertura, backlog | `references/service.md` |
+| CSAT, NPS, CES, calidad, tasa de contacto | `references/quality.md` |
+| TMO, Erlang C, ocupación, reductores, pronóstico, adherencia | `references/capacity.md` |
+| Renovación, riesgo, salud de cuentas, puesta en marcha | `references/accounts.md` |
+
 ## Definiciones de partida
 
 | Métrica | Se define con | Trampa |

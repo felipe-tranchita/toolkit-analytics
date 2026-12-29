@@ -7,6 +7,18 @@ description: Analítica de marketing y Growth - embudo, canales, campañas, coho
 
 Conocimiento de dominio: no escribe archivos. Aporta definiciones a `metrics` y métodos a `statistics`.
 
+## Fichas por categoría
+
+Abre solo la ficha que necesites.
+
+| Categoría | Ficha |
+|---|---|
+| Crecimiento de ingresos: MRR, ARR, MRR neto nuevo, MoM, YoY | `references/revenue.md` |
+| Adquisición: CAC, conversión, CTR, CPL, carrito | `references/acquisition.md` |
+| Activación: tasa de activación, tiempo al primer valor | `references/activation.md` |
+| Retención: cohortes, churn, NRR, GRR, recompra | `references/retention.md` |
+| Eficiencia: LTV, LTV:CAC, payback, contribución, burn multiple | `references/efficiency.md` |
+
 ## Definiciones de partida
 
 | Métrica | Se define con | Trampa |
