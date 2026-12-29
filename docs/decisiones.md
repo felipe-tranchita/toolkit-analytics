@@ -81,4 +81,4 @@ Fuentes: code.claude.com/docs (plugins/manifest-reference, plugins/components, p
 
 ## Abiertas
 
-Paso a público e idioma de la documentación pública (SPEC 1.2, sección 15).
+Idioma de la documentación pública (SPEC 1.2, sección 15). El repositorio es público desde el 2026-12-29.
