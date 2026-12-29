@@ -42,7 +42,7 @@ Necesitas Claude Code y Python 3.8 o superior. No hay más dependencias. En una 
 /plugin install analytics-toolkit --marketplace felipe-tranchita/toolkit-analytics
 ```
 
-Mientras el repositorio sea privado, tu cuenta de GitHub necesita acceso. Con una copia local:
+También puedes instalarlo desde una copia local:
 
 ```
 /plugin marketplace add /ruta/a/toolkit-analytics
